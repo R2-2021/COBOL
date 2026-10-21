@@ -90,6 +90,7 @@
            03  WK-PIN3-LEN     BINARY-LONG SYNC VALUE ZERO.
 
            03  WK-PIN1-CNT     BINARY-LONG SYNC VALUE ZERO.
+           03  WK-PIN1-CNT2    BINARY-LONG SYNC VALUE ZERO.
            03  WK-PIN2-CNT     BINARY-LONG SYNC VALUE ZERO.
            03  WK-PIN3-CNT     BINARY-LONG SYNC VALUE ZERO.
            03  WK-POT1-CNT     BINARY-LONG SYNC VALUE ZERO.
@@ -176,6 +177,8 @@
            03  WK-TEXTX        PIC X(1000) VALUE SPACE.
            03  WK-ITEM1        PIC X(1000) VALUE SPACE.
            03  WK-ITEM2        PIC X(1000) VALUE SPACE.
+           03  WK-ITEM3        PIC X(200) VALUE SPACE.
+           03  WK-PIN1-REC     PIC X(10000) VALUE SPACE.
 
            03  WK-TEXT2-LEN    BINARY-LONG SYNC VALUE ZERO.
            03  WK-TITLE-LEN    BINARY-LONG SYNC VALUE ZERO.
@@ -195,6 +198,7 @@
            03  WK-TEXT-LEN     BINARY-LONG SYNC VALUE ZERO.
            03  WK-ITEM1-LEN    BINARY-LONG SYNC VALUE ZERO.
            03  WK-ITEM2-LEN    BINARY-LONG SYNC VALUE ZERO.
+           03  WK-ITEM3-LEN    BINARY-LONG SYNC VALUE ZERO.
            03  WK-YOBI1-LEN    BINARY-LONG SYNC VALUE ZERO.
            03  WK-YOBI2-LEN    BINARY-LONG SYNC VALUE ZERO.
            03  WK-YOBI3-LEN    BINARY-LONG SYNC VALUE ZERO.
@@ -215,6 +219,10 @@
            03  WK-SITE1-LEN    BINARY-LONG SYNC VALUE ZERO.
            03  WK-SITE1-LEN-MAX BINARY-LONG SYNC VALUE ZERO.
 
+       01  Buffer-Length       BINARY-LONG SYNC VALUE ZERO.
+
+       01  Buffer-Sub          BINARY-LONG SYNC VALUE ZERO.
+
            COPY    CPFILEDUMP  REPLACING ==:##:== BY ==WFD==.
 
            COPY    CPDATETIME  REPLACING ==:##:== BY ==WDT==.
@@ -228,10 +236,12 @@
            03  I3              BINARY-LONG SYNC VALUE ZERO.
            03  J               BINARY-LONG SYNC VALUE ZERO.
            03  J2              BINARY-LONG SYNC VALUE ZERO.
+           03  J3              BINARY-LONG SYNC VALUE ZERO.
            03  K               BINARY-LONG SYNC VALUE ZERO.
            03  L               BINARY-LONG SYNC VALUE ZERO.
            03  L2              BINARY-LONG SYNC VALUE ZERO.
            03  P               BINARY-LONG SYNC VALUE ZERO.
+           03  P2              BINARY-LONG SYNC VALUE ZERO.
 
        01  TBL-AREA.
            03  TBL01-AREA      OCCURS 300
@@ -262,6 +272,7 @@
 
        01  SAVE-AREA.
            03  SV-WATCH        PIC  X(1000) VALUE SPACE.
+           03  SW-KANJI        PIC  X(001) VALUE ZERO.
 
        PROCEDURE               DIVISION.
        M100-10.
@@ -274,10 +285,24 @@
 
       *    *** PIN1 WK-TEXT2 (10:1) がスペースなら、.bat で入力した
       *    *** ファイル名をTITELに使う
-           IF      WK-TEXT2 (10:1) =   SPACE
+      *     IF      WK-TEXT2 (10:1) =   SPACE
+      *    *** ACCEPT WK-POT1-F-NAME2 UTF8 変換後をセットに変更
       *    *** コード変換　SJIS=>UTF8
                    PERFORM S040-10     THRU    S040-EX
-           END-IF
+      *     END-IF
+
+
+      *    *** タイトル名 bat 入力を優先,TEST69 で入力したhtmlファイル名
+      *    *** WIN11で不可文字があるため変更しているため
+      *     IF      WK-PIN1-CNT2 =      1
+      *             IF      WK-TEXT2 (10:) =    WK-ITEM3
+      *                     CONTINUE
+      *             ELSE
+      *                     MOVE    WK-ITEM3    TO      WK-TEXT2 (10:)
+      *                     COMPUTE WK-TEXT2-LEN = 9 + WK-ITEM3-LEN
+      *             END-IF
+      *     END-IF
+
            MOVE    WK-TEXT2 (2:) TO    WK-YOUTUBE-TITLE
 
       *    *** OPEN 2
@@ -357,6 +382,7 @@
       *    *** #NN レコード編集3
       *    *** TWICE TEXT : #TWICE3 対応
                            IF    PIN1-REC (2:2) IS NUMERIC
+                             AND PIN1-REC (4:8) = " YouTube"
                                PERFORM S130-10     THRU    S130-EX
                            END-IF
                        WHEN OTHER
@@ -388,6 +414,7 @@
                        WHEN PIN1-REC (1:1) = "#"
       *    *** TWICE TEXT : #TWICE3 対応
                            IF    PIN1-REC (2:2) IS NUMERIC
+                             AND PIN1-REC (4:8) = " YouTube"
                                IF      PIN1-REC (1:3) =     "#01"
       *    *** #NN レコード編集1
                                    PERFORM S110-10     THRU    S110-EX
@@ -500,6 +527,23 @@
                    STOP    RUN
            END-EVALUATE
 
+           MOVE    SPACE       TO      WK-ITEM3
+           MOVE    ZERO        TO      WK-ITEM3-LEN
+           PERFORM VARYING J FROM 200 BY -1
+                   UNTIL J < 1
+                      OR WK-POT1-F-NAME2 (J:1) NOT = SPACE
+                   CONTINUE
+           END-PERFORM
+           MOVE    WK-POT1-F-NAME2 (1:J) TO WK-ITEM3
+           MOVE    J           TO      WK-ITEM3-LEN
+
+           IF      WK-ITEM3-LEN =       ZERO
+                   DISPLAY WK-PGM-NAME " ACCEPT1 ERROR"
+                   DISPLAY WK-PGM-NAME " WK-POT1-F-NAME2="
+                           WK-POT1-F-NAME2
+                   STOP    RUN
+           END-IF
+
            OPEN    INPUT       PIN1-F
                                PIN2-F
                                PIN3-F
@@ -526,11 +570,34 @@
       *    *** OPEN 2
        S012-10.
 
-           PERFORM VARYING I FROM 1 BY 1
-                   UNTIL I > 200
-                   OR WK-POT1-F-NAME2 (I:1) = SPACE
-               MOVE    WK-POT1-F-NAME2 (I:1) TO WK-POT1-F-NAME21 (I:1)
+      *     PERFORM VARYING I FROM 1 BY 1
+      *             UNTIL I > 200
+      *             OR WK-POT1-F-NAME2 (I:1) = SPACE
+      *         MOVE    WK-POT1-F-NAME2 (I:1) TO WK-POT1-F-NAME21 (I:1)
+      *     END-PERFORM
+
+           MOVE    WK-ITEM3-LEN TO     Buffer-Length
+           PERFORM VARYING Buffer-Sub FROM 1 BY 1
+                   UNTIL   Buffer-Sub > Buffer-Length
+      *    *** SJIS CHECK
+                   PERFORM S210-10     THRU    S210-EX
+                   IF      SW-KANJI    =       "1" OR "2"
+                           CONTINUE
+                   ELSE
+                       IF      WK-ITEM3 (Buffer-Sub:1) = 
+                               "\" OR "/" OR ":" OR "*" OR "?"
+                            OR '"' OR "<" OR ">" OR "|"
+                               MOVE    "_"         TO
+                                       WK-ITEM3 (Buffer-Sub:1)
+                       ELSE
+                               CONTINUE
+                       END-IF
+                   END-IF
            END-PERFORM
+
+           MOVE    WK-ITEM3 (1:WK-ITEM3-LEN) TO 
+                   WK-POT1-F-NAME21 (1:WK-ITEM3-LEN)
+           COMPUTE I = I + WK-ITEM3-LEN + 1
 
            IF      I + 12      >       200
                    DISPLAY WK-PGM-NAME " POT1-F FILE NAME OVER I="
@@ -584,10 +651,62 @@
                    MOVE    HIGH-VALUE  TO      WK-PIN1-EOF
                NOT  AT  END
                    IF      SW-FIRST    =       "Y"
-                       CONTINUE
+      *                 CONTINUE
+                       ADD     1           TO      WK-PIN1-CNT2
                    ELSE
                        ADD     1           TO      WK-PIN1-CNT
                    END-IF
+
+                   MOVE    PIN1-REC    TO      WK-PIN1-REC
+                   MOVE    SPACE       TO      PIN1-REC
+                   MOVE    ZERO        TO      P2
+                   PERFORM VARYING J3 FROM 1 BY 1
+                           UNTIL J3 > WK-PIN1-LEN
+                           EVALUATE TRUE
+
+      *    *** ｜
+                               WHEN WK-PIN1-REC (J3:3) = X"EFBD9C"
+                                   ADD     1           TO      P2
+                                   MOVE    "<br>"      TO
+                                           PIN1-REC (P2:4)
+                                   ADD     3           TO      P2
+                                   ADD     2           TO      J3
+
+                               WHEN WK-PIN1-REC (J3:4) = "\nnn"
+                                   ADD     1           TO      P2
+                                   MOVE    "<br>"      TO
+                                           PIN1-REC (P2:4)
+                                   ADD     3           TO      P2
+                                   ADD     3           TO      J3
+
+                               WHEN WK-PIN1-REC (J3:3) = "\nn"
+                                   ADD     1           TO      P2
+                                   MOVE    "<br>"      TO
+                                           PIN1-REC (P2:4)
+                                   ADD     3           TO      P2
+                                   ADD     2           TO      J3
+
+                               WHEN WK-PIN1-REC (J3:2) = "\n"
+                                   ADD     1           TO      P2
+                                   MOVE    "<br>"      TO
+                                           PIN1-REC (P2:4)
+                                   ADD     3           TO      P2
+                                   ADD     1           TO      J3
+
+                               WHEN WK-PIN1-REC (J3:1) = "|"
+                                   ADD     1           TO      P2
+                                   MOVE    "<br>"      TO
+                                           PIN1-REC (P2:4)
+                                   ADD     3           TO      P2
+
+                               WHEN OTHER
+                                   ADD     1           TO      P2
+                                   MOVE    WK-PIN1-REC (J3:1) TO 
+                                           PIN1-REC (P2:1)
+                           END-EVALUATE
+                   END-PERFORM
+                   MOVE    P2          TO      WK-PIN1-LEN
+
                    UNSTRING PIN1-REC
                            DELIMITED BY ","
                            INTO
@@ -716,15 +835,19 @@
 
       *    *** ,無いので1024入っているため、リセット
       *    *** 9 はYouTube の長さ
-           MOVE    9           TO      WK-TEXT2-LEN
-           PERFORM VARYING I FROM 1 BY 1
-                   UNTIL I > 200
+      *     MOVE    9           TO      WK-TEXT2-LEN
+      *     PERFORM VARYING I FROM 1 BY 1
+      *             UNTIL I > 200
       *                OR WK-POT1-F-NAME2U (I:3) = X"E38080"
-                      OR WK-POT1-F-NAME2U (I:3) = SPACE
-                   MOVE    WK-POT1-F-NAME2U (I:1) TO  
-                           WK-TEXT2 (I + 9:1)
-                   ADD     1       TO    WK-TEXT2-LEN
-           END-PERFORM
+      *                OR WK-POT1-F-NAME2U (I:3) = SPACE
+      *             MOVE    WK-POT1-F-NAME2U (I:1) TO  
+      *                     WK-TEXT2 (I + 9:1)
+      *             ADD     1       TO    WK-TEXT2-LEN
+      *     END-PERFORM
+
+      *    *** WK-TEXT2(1:9)=%YouTube 
+           MOVE    WK-POT1-F-NAME2U TO WK-TEXT2 (10:WDE05-BUF2-LEN)
+           COMPUTE WK-TEXT2-LEN = WDE05-BUF2-LEN + 9   
            .
        S040-EX.
            EXIT.
@@ -1304,7 +1427,7 @@
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
-           MOVE    '<p class="welcome2">'
+           MOVE    '<p class="welcome6">'
                                TO      POT1-REC
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
@@ -1343,7 +1466,7 @@
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
-           MOVE    ' class="welcome2"><br><br>'
+           MOVE    ' class="welcome6"><br><br>'
                                TO      POT1-REC
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
@@ -2196,6 +2319,40 @@
            END-PERFORM
            .
        S140-EX.
+           EXIT.
+
+      *    *** SJIS CHECK FILEDUMP からCOPY
+       S210-10.
+
+      *    *** SJIS 漢字範囲
+           IF    ( Buffer-Length >= Buffer-Sub + 1 ) AND
+      *          (( WK-ITEM3 (Buffer-Sub:2) >= X"8140" AND 
+      *             WK-ITEM3 (Buffer-Sub:2) <= X"9FFC" )   OR
+      *           ( WK-ITEM3 (Buffer-Sub:2) >= X"E040" AND 
+      *             WK-ITEM3 (Buffer-Sub:2) <= X"EAA4" ))
+               ((( WK-ITEM3 (Buffer-Sub:1)     >= X"81" AND <= X"9F" )
+              OR ( WK-ITEM3 (Buffer-Sub:1)     >= X"E0" AND <= X"E9" ))
+             AND ( WK-ITEM3 (Buffer-Sub + 1:1) >= X"40" AND <= X"FC" ))
+           OR   (( WK-ITEM3 (Buffer-Sub:1)     >= X"EA" )
+             AND ( WK-ITEM3 (Buffer-Sub + 1:1) >= X"40" AND <= X"A4" ))
+      *    *** SJIS 漢字1バイト目
+      *    *** |:7C は直前の漢字２バイト目と判定すると、SJIS漢字に判定
+      *    *** されるため、このロジックにした
+                   IF  SW-KANJI = "1"
+                       MOVE    "2"       TO      SW-KANJI
+                   ELSE
+                       MOVE    "1"       TO      SW-KANJI
+                   END-IF
+           ELSE
+      *    *** SJIS 漢字2バイト目
+                   IF  SW-KANJI = "1"
+                       MOVE    "2"       TO      SW-KANJI
+                   ELSE
+                       MOVE    "0"       TO      SW-KANJI
+                   END-IF
+           END-IF
+           .
+       S210-EX.
            EXIT.
 
       *    *** CLOSE

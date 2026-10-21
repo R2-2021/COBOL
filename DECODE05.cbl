@@ -739,20 +739,29 @@
                                    IF      L3     <=  LDE05-BUF2-LEN
       *                              MOVE    X"E38080"      TO
       *    *** X"E38080" だとMOVE内容が別の常数になってしまう
-      *                                     MOVE    WK-E38080     TO
-                                       MOVE    WK-EFBEA0     TO
+      *    *** 元に戻す、今後何か変だったら直す
+                                           MOVE    WK-E38080     TO
+      *                                 MOVE    WK-EFBEA0     TO
                                                LDE05-BUF2 (L2:CNS-3)
       *                           CALL "COBDUMP" USING LDE05-BUF2 (L2:CNS-3)
                                    END-IF
                                    ADD     1           TO      L1
                                    ADD     3           TO      L2
                                ELSE
-                                   MOVE    L2          TO      L3
-                                   IF      L3          <= LDE05-BUF2-LEN
-                                       MOVE    LDE05-BUF1 (L1:1) TO
-                                               LDE05-BUF2 (L2:1)
+      *                             MOVE    L2          TO      L3
+      *                             IF      L3          <= LDE05-BUF2-LEN
+      *                                 MOVE    LDE05-BUF1 (L1:1) TO
+      *                                         LDE05-BUF2 (L2:1)
+      *                             END-IF
+      *                             ADD     1           TO      L2
+                                       ADD     L2 2        GIVING L3
+                                   IF      L3     <=  LDE05-BUF2-LEN
+      *    *** ？ UTF8
+                                           MOVE    WK-EFBC9F     TO
+                                               LDE05-BUF2 (L2:CNS-3)
                                    END-IF
-                                   ADD     1           TO      L2
+                                   ADD     1           TO      L1
+                                   ADD     3           TO      L2
                                END-IF
                            END-IF
                    END-EVALUATE
@@ -885,10 +894,14 @@
                    CALL    "COBDUMP"   USING   WK-UTF8
 
                    MOVE    "X"         TO      WFD-ID
+                   MOVE    "LDE05-BUF1" TO     WFD-ITEM
+                   MOVE    LDE05-BUF1-CNT TO   WFD-SEQ
                    CALL    "FILEDUMP"  USING   WFD-FILEDUMP-AREA
                                                LDE05-BUF1
 
                    MOVE    "X"         TO      WFD-ID
+                   MOVE    "LDE05-BUF2" TO     WFD-ITEM
+                   MOVE    LDE05-BUF1-CNT TO   WFD-SEQ
                    CALL    "FILEDUMP"  USING   WFD-FILEDUMP-AREA
                                                LDE05-BUF2
 
@@ -956,8 +969,9 @@
                            IF      L3          <=      LDE05-BUF2-LEN
                                IF      LDE05-BUF1 (L1:CNS-3) =
                                        WK-E38080
-      *    *** 漢字スペース、無表示に変更
-                                   MOVE    WK-EFBEA0   TO
+      *    *** 漢字スペース、無表示に変更、表示桁ずれる為戻す
+      *                             MOVE    WK-EFBEA0   TO
+                                   MOVE    WK-E38080   TO
                                            LDE05-BUF2 (L2:CNS-3)
                                ELSE
                                    MOVE    LDE05-BUF1 (L1:CNS-3) TO

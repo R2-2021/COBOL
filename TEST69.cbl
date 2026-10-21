@@ -81,7 +81,8 @@
       *    *** 2ギガがＭＡＸか？ 2*1024*1024=2,097,152
        01  PIN1-REC.
       *     03  FILLER          PIC  X(500000).
-           03  FILLER          PIC  X(2000000).
+      *     03  FILLER          PIC  X(2000000).
+           03  FILLER          PIC  X(3000000).
 
        FD  POT1-F.
        01  POT1-REC.
@@ -126,7 +127,7 @@
       *     03  WK-PIN1-F-NAME  PIC  X(032) VALUE "TEST69.PIN1".
       *    *** C.TEST69.bat でインプットファイル名指定
       *    *** TEST69 youtube.増田未亜.html
-           03  WK-PIN1-F-NAME  PIC  X(100) VALUE "TEST69.XXXX.html".
+           03  WK-PIN1-F-NAME  PIC  X(200) VALUE "TEST69.XXXX.html".
            03  WK-PIN1-F-NAME-UTF8
                                PIC  X(200) VALUE SPACE.
       *         "youtube.ゆいかおり.html".
@@ -304,8 +305,10 @@
        01  INDEX-AREA.
            03  I               BINARY-LONG SYNC VALUE ZERO.
            03  I2              BINARY-LONG SYNC VALUE ZERO.
+           03  I3              BINARY-LONG SYNC VALUE ZERO.
            03  J               BINARY-LONG SYNC VALUE ZERO.
            03  J2              BINARY-LONG SYNC VALUE ZERO.
+           03  J3              BINARY-LONG SYNC VALUE ZERO.
            03  K               BINARY-LONG SYNC VALUE ZERO.
            03  L               BINARY-LONG SYNC VALUE ZERO.
            03  L2              BINARY-LONG SYNC VALUE ZERO.
@@ -595,7 +598,7 @@
            MOVE    "SU"        TO      WDE05-HENKAN
            MOVE    "AA"        TO      WDE05-MODE
            CALL    "DECODE05"  USING   WDE05-DECODE05-AREA
-                                       WK-PIN1-F-NAME (9:91)
+                                       WK-PIN1-F-NAME (9:191)
                                        WK-PIN1-F-NAME-UTF8
 
            PERFORM VARYING J FROM 1 BY 1
@@ -609,6 +612,9 @@
 
            MOVE    ",,"        TO      WK-PQ (WK-PQ-L + 1:2)
            ADD     2           TO      WK-PQ-L
+
+      *    *** インプットhtmlファイル名固定にする
+           MOVE    "youtube.XXXX.html" TO WK-PIN1-F-NAME
 
            OPEN    INPUT       PIN1-F
                    OUTPUT      POT1-F
@@ -750,9 +756,9 @@
                    IF      WK-PIN1-LEN >       WK-PIN1-MAX-LEN
                            MOVE    WK-PIN1-LEN TO      WK-PIN1-MAX-LEN
                    END-IF
-                   IF      WK-PIN1-LEN >=      2000000
+                   IF      WK-PIN1-LEN >=      3000000
                            DISPLAY WK-PGM-NAME " PIN1-F LEN OVER"
-                                   " 2000000 =< "
+                                   " 3000000 =< "
                                    WK-PIN1-LEN
                            STOP    RUN
                    END-IF
@@ -1170,10 +1176,12 @@
                            COMPUTE WK-PQ-L = WK-PQ-L - 3
                    END-IF
 
+      *    *** YouTube Music
+                   PERFORM S320-10     THRU    S320-EX
+
       *    *** # : hashtag
       *    *** https://www.youtube.com/hashtag/石原夏織
                    PERFORM S300-10     THRU    S300-EX
-
 
                  IF      WK-CHANNEL (1:2) =   "/@"
                       OR WK-CHANNEL (1:8) =   "/channel"
@@ -2988,6 +2996,8 @@
       *    *** コラボレーター
                  OR POT1-REC(12:21) =
                        X"E382B3E383A9E3839CE383ACE383BCE382BFE383BC"
+      *    ***  content : 01.\n02.\n03.\n04.\
+                 OR POT1-REC(12:19) = "01.\n02.\n03.\n04.\"
                        )
 
                     CONTINUE
@@ -4394,9 +4404,35 @@
                            MOVE    ","         TO      POT3-REC (K:1)
                            ADD     1           TO      K
                        ELSE
-                           MOVE    WK-PQ (1:WK-PQ-L - 1) TO
-                                   POT3-REC (K:WK-PQ-L - 1)
-                           COMPUTE K = K + WK-PQ-L - 1
+      *    *** ANK,UTF8 なので１バイト比較で変換しても、漢字問題ないはず
+      *    *** Youtube #付きは記号、スペースがあるとヒットしないので削除する
+      *                     MOVE    WK-PQ (1:WK-PQ-L - 1) TO
+      *                             POT3-REC (K:WK-PQ-L - 1)
+      *                     COMPUTE K = K + WK-PQ-L - 1
+
+      *    *** #:https://www.youtube.com/hashtag/XXXX 再設定 
+                           PERFORM VARYING I3 FROM 1 BY 1
+                                   UNTIL I3 > WK-PQ-L - 1
+      *    *** UTF8 漢字？
+                           IF ( WK-PQ (I3:1) >= X"E0" AND <= X"EF" )
+                          AND ( WK-PQ (I3 + 1:1) >= X"80" AND <= X"BF" )
+                                     MOVE WK-PQ (I3:3) TO POT3-REC (K:3)
+                                     ADD 3 TO K
+                                     ADD 2 TO I3
+                           ELSE
+                               IF ( WK-PQ (I3:1) >= X"20" AND <= X"2F" )
+                               OR ( WK-PQ (I3:1) >= X"3A" AND <= X"40" )
+                               OR ( WK-PQ (I3:1) >= X"5B" AND <= X"60" )
+                               OR ( WK-PQ (I3:1) >= X"7B" AND <= X"7E" )
+                               OR ( WK-PQ (I3:1) >= X"A1" AND <= X"A5" )
+                               OR ( WK-PQ (I3:1) = X"B0" )
+      *    *** 1バイト記号の時セットしない
+                                       CONTINUE
+                               ELSE
+                                     MOVE WK-PQ (I3:1) TO POT3-REC (K:1)
+                                     ADD 1 TO K
+                               END-IF
+                           END-PERFORM
                        END-IF
                      END-IF
            END-EVALUATE
@@ -4595,6 +4631,81 @@
            END-PERFORM
            .
        S310-EX.
+           EXIT.
+
+      *    *** YouTube Music
+       S320-10.
+
+           MOVE    SPACE       TO      POT3-REC
+
+           MOVE    1           TO      K
+
+           MOVE    ","         TO      POT3-REC (K:1)
+           ADD     1           TO      K
+
+           MOVE    WK-HTTPS-FIRST TO
+                   POT3-REC (K:WK-HTTPS-FIRST-L)
+           ADD     WK-HTTPS-FIRST-L  TO      K
+
+           MOVE    " , ,"      TO      POT3-REC (K:4)
+           ADD     4           TO      K
+
+           MOVE    "YouTube Music<br><br>" 
+                               TO      POT3-REC (K:21)
+           ADD     21          TO      K
+
+           IF      WK-PQ-L     =       2
+                   MOVE    ","         TO      POT3-REC (K:1)
+                   ADD     1           TO      K
+           ELSE
+
+                   IF      WK-PQ (WK-PQ-L - 18:19) = 
+                           ".PLAYLIST,PLAYLIST,"
+                           MOVE    WK-PQ (1:WK-PQ-L - 19) TO
+                                   POT3-REC (K:WK-PQ-L - 19)
+                           COMPUTE K = K + WK-PQ-L - 19
+
+                           MOVE    ","         TO      POT3-REC (K:1)
+                           ADD     1           TO      K
+                       ELSE
+      *    *** WL-PQ にカンマ２つ含むため
+                           MOVE    WK-PQ (1:WK-PQ-L - 1) TO
+                                   POT3-REC (K:WK-PQ-L - 1)
+                           COMPUTE K = K + WK-PQ-L - 1
+                   END-IF
+           END-IF
+
+           MOVE    "https://music.youtube.com/search?q="
+                               TO      POT3-REC (K:35)
+           ADD     35          TO      K
+
+           IF      WK-PQ-L     =       2
+                   MOVE    SPACE       TO      POT3-REC (K:1)
+                   ADD     1           TO      K
+           ELSE
+                   IF      WK-PQ (WK-PQ-L - 18:19) =
+                           ".PLAYLIST,PLAYLIST,"
+                           MOVE    WK-PQ (1:WK-PQ-L - 19) TO
+                                   POT3-REC (K:WK-PQ-L - 19)
+                           COMPUTE K = K + WK-PQ-L - 19
+
+                           MOVE    ","         TO      POT3-REC (K:1)
+                           ADD     1           TO      K
+                   ELSE
+                           MOVE    WK-PQ (1:WK-PQ-L - 1) TO
+                                   POT3-REC (K:WK-PQ-L - 1)
+                           COMPUTE K = K + WK-PQ-L - 1
+
+                           MOVE    ","         TO      POT3-REC (K:1)
+                           ADD     1           TO      K
+                   END-IF
+           END-IF
+
+           WRITE   POT3-REC
+           ADD     1           TO      WK-POT3-CNT
+
+           .
+       S320-EX.
            EXIT.
 
       *    *** CLOSE
