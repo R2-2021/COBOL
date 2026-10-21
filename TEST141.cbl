@@ -73,27 +73,31 @@
 
            03  WK-ARGUMENT-NUMBER BINARY-LONG SYNC VALUE ZERO.
            03  WK-ACCEPT1      PIC  X(300) VALUE SPACE.
-           03  WK-ACCEPT2      PIC  X(100) VALUE SPACE.
-           03  WK-UTF8         PIC  X(100) VALUE SPACE.
-           03  WK-ITEM         PIC  X(100) VALUE SPACE.
+           03  WK-ACCEPT2      PIC  X(200) VALUE SPACE.
+           03  WK-UTF8         PIC  X(200) VALUE SPACE.
+           03  WK-ITEM         PIC  X(200) VALUE SPACE.
            03  WK-UTF8-LEN     BINARY-LONG SYNC VALUE ZERO.
            03  WK-ITEM-LEN     BINARY-LONG SYNC VALUE ZERO.
            03  WK-PYTHON-EXEC  PIC  X(022) VALUE 
                "python TEST141.POT1.py".
 
            03  WK-TEST69-EXEC  PIC  X(100) VALUE 
-               "TEST69  youtube.X.html".
+               'TEST69 "youtube.X.html'.
 
            03  WK-TEST142-EXEC PIC  X(007) VALUE 
                "TEST142".
 
            03  WK-TEST68-EXEC  PIC  X(100) VALUE 
-               "TEST68  X".
+               'TEST68 "X'.
 
       *    *** ‰Šú’l MODE=AA   (ANK=>ANK)
            03  WK-MODE         PIC  X(002) VALUE "AA".
       *    *** ‰Šú’l HENKAN=SU (SJIS=>UTF8)
            03  WK-HENKAN       PIC  X(006) VALUE "SU".
+
+       01  Buffer-Length       BINARY-LONG SYNC VALUE ZERO.
+
+       01  Buffer-Sub          BINARY-LONG SYNC VALUE ZERO.
 
            COPY    CPFILEDUMP  REPLACING ==:##:== BY ==WFD==.
 
@@ -114,6 +118,7 @@
 
        01  SW-AREA.
            03  SW-YES          PIC  X(001) VALUE "N".
+           03  SW-KANJI        PIC  X(001) VALUE ZERO.
 
        PROCEDURE               DIVISION.
        M100-10.
@@ -181,13 +186,23 @@
                    STOP    RUN
            END-EVALUATE
 
-           MOVE     SPACE      TO      WK-ITEM
-           MOVE     ZERO       TO      WK-ITEM-LEN
-           UNSTRING WK-ACCEPT2
-                    DELIMITED BY SPACE
-                    INTO
-                    WK-ITEM COUNT WK-ITEM-LEN
-           END-UNSTRING
+           MOVE    SPACE       TO      WK-ITEM
+           MOVE    ZERO        TO      WK-ITEM-LEN
+           PERFORM VARYING J FROM 200 BY -1
+                   UNTIL J < 1
+                      OR WK-ACCEPT2 (J:1) NOT = SPACE
+                   CONTINUE
+           END-PERFORM
+           MOVE    WK-ACCEPT2 (1:J) TO WK-ITEM
+           MOVE    J           TO      WK-ITEM-LEN
+
+           IF      WK-ACCEPT1 (1:1) =  SPACE
+                OR WK-ITEM-LEN =       ZERO
+                   DISPLAY WK-PGM-NAME " WK-ACCEPT2 OR WK-ACCEPT2 ERROR"
+                   DISPLAY WK-PGM-NAME " WK-ACCEPT1=" WK-ACCEPT1 
+                   DISPLAY WK-PGM-NAME " WK-ACCEPT2=" WK-ACCEPT2 
+                   STOP    RUN
+           END-IF
 
            OPEN    INPUT       PIN1-F
                    OUTPUT      POT1-F
@@ -217,37 +232,62 @@
       *    *** WRITE POT1
        S100-10.
 
+      *     MOVE    WK-ITEM-LEN TO      Buffer-Length
+      *     PERFORM VARYING Buffer-Sub FROM 1 BY 1
+      *             UNTIL   Buffer-Sub > Buffer-Length
+      *    *** SJIS CHECK
+      *             PERFORM S210-10     THRU    S210-EX
+      *             IF      SW-KANJI    =       "1" OR "2"
+      *                     CONTINUE
+      *             ELSE
+      *                 IF      WK-ITEM (Buffer-Sub:1) = 
+      *                         "\" OR "/" OR ":" OR "*" OR "?"
+      *                      OR '"' OR "<" OR ">" OR "|"
+      *                         MOVE    "_"         TO
+      *                                 WK-ITEM (Buffer-Sub:1)
+      *                 ELSE
+      *                         CONTINUE
+      *                 END-IF
+      *             END-IF
+      *     END-PERFORM
+
            IF      WK-PIN1-CNT =       4
-                   MOVE    "CHANGE"    TO      WDE05-ID
-                   MOVE    WK-HENKAN   TO      WDE05-HENKAN
-                   MOVE    WK-MODE     TO      WDE05-MODE
-                   MOVE    100         TO      WDE05-BUF1-LEN
-                   MOVE    WK-PIN1-CNT TO      WDE05-BUF1-CNT
+      *             MOVE    "CHANGE"    TO      WDE05-ID
+      *             MOVE    WK-HENKAN   TO      WDE05-HENKAN
+      *             MOVE    WK-MODE     TO      WDE05-MODE
+      *             MOVE    100         TO      WDE05-BUF1-LEN
+      *             MOVE    WK-PIN1-CNT TO      WDE05-BUF1-CNT
       *    *** ——D–¼ ‚r‚i‚h‚r„‚t‚s‚e‚W‚É•ÏŠ·
-                   CALL    "DECODE05"  USING   WDE05-DECODE05-AREA
-                                               WK-ACCEPT2
-                                               WK-UTF8
+      *             CALL    "DECODE05"  USING   WDE05-DECODE05-AREA
+      *                                         WK-ACCEPT2
+      *                                         WK-ITEM
+      *                                        WK-UTF8
 
                    PERFORM VARYING I FROM 1 BY 1
       *                     UNTIL WK-ACCEPT2 (I:1) = SPACE
                            UNTIL I > WK-ITEM-LEN
       *    *** BAT SJIS
+      *    *** WK-ITEM ‚Í\=>_ “™‚É•ÏŠ·Ï
+      *                     MOVE    WK-ITEM (I:1) TO
                            MOVE    WK-ACCEPT2 (I:1) TO
                                               WK-TEST69-EXEC  (I + 16:1)
+                           MOVE    WK-ACCEPT2 (I:1) TO
                                               WK-TEST68-EXEC  (I +  8:1)
                    END-PERFORM
-                   MOVE   '.html'      TO     WK-TEST69-EXEC  (I + 16:5)
-
-                   MOVE    35          TO      P
-                   PERFORM VARYING I FROM 1 BY 1
+                   MOVE   '"'           TO    WK-TEST68-EXEC  (I + 16:1)
+                   MOVE   '.html"'      TO    WK-TEST69-EXEC  (I + 16:6)
+      *    *** TEST69 “ü—Íhtmlƒtƒ@ƒCƒ‹–¼ŒÅ’è‚É‚·‚é
+                   MOVE    'XXXX.html")' TO     PIN1-REC (35:11)
+      *             MOVE    35          TO      P
+      *             PERFORM VARYING I FROM 1 BY 1
       *                     UNTIL WK-UTF8 (I:1) = SPACE
-                           UNTIL I > WDE05-BUF2-LEN
+      *                     UNTIL I > WDE05-BUF2-LEN
       *    *** PYTHON UTF8
-                           MOVE    WK-UTF8 (I:1) TO    PIN1-REC  (P:1)
-                           ADD     1           TO      WK-UTF8-LEN
-                           ADD     1           TO      P
-                   END-PERFORM
-                   MOVE   '.html")'    TO      PIN1-REC (P:7)
+      *                     MOVE    WK-UTF8 (I:1) TO    PIN1-REC  (P:1)
+      *                     ADD     1           TO      WK-UTF8-LEN
+      *                     ADD     1           TO      P
+      *             END-PERFORM
+      *             MOVE   '.html")'    TO      PIN1-REC (P:7)
 
            END-IF
 
@@ -311,6 +351,38 @@
            END-IF
            .
        S120-EX.
+           EXIT.
+
+      *    *** SJIS CHECK FILEDUMP ‚©‚çCOPY
+       S210-10.
+
+      *    *** SJIS Š¿Žš”ÍˆÍ
+           IF    ( Buffer-Length >= Buffer-Sub + 1 ) AND
+      *          (( WK-ITEM (Buffer-Sub:2) >= X"8140" AND 
+      *             WK-ITEM (Buffer-Sub:2) <= X"9FFC" )   OR
+      *           ( WK-ITEM (Buffer-Sub:2) >= X"E040" AND 
+      *             WK-ITEM (Buffer-Sub:2) <= X"EAA4" ))
+               ((( WK-ITEM (Buffer-Sub:1)     >= X"81" AND <= X"9F" )
+              OR ( WK-ITEM (Buffer-Sub:1)     >= X"E0" AND <= X"E9" ))
+             AND ( WK-ITEM (Buffer-Sub + 1:1) >= X"40" AND <= X"FC" ))
+           OR   (( WK-ITEM (Buffer-Sub:1)     >= X"EA" )
+             AND ( WK-ITEM (Buffer-Sub + 1:1) >= X"40" AND <= X"A4" ))
+      *    *** SJIS Š¿Žš1ƒoƒCƒg–Ú
+                   IF  SW-KANJI = "1"
+                       MOVE    "2"       TO      SW-KANJI
+                   ELSE
+                       MOVE    "1"       TO      SW-KANJI
+                   END-IF
+           ELSE
+      *    *** SJIS Š¿Žš2ƒoƒCƒg–Ú
+                   IF  SW-KANJI = "1"
+                       MOVE    "2"       TO      SW-KANJI
+                   ELSE
+                       MOVE    "0"       TO      SW-KANJI
+                   END-IF
+           END-IF
+           .
+       S210-EX.
            EXIT.
 
       *    *** CLOSE
