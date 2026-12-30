@@ -426,7 +426,8 @@
 
            MOVE    SPACE       TO      WK-TITLE
                                        WK-IMG
-           MOVE    ZERO        TO      WK-IMG-LEN
+           MOVE    ZERO        TO      WK-TITLE-LEN
+                                       WK-IMG-LEN
 
            READ    PIN2-F
                AT  END

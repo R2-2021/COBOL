@@ -1,13 +1,20 @@
 REM ***_YouTibe_html_ゆいかおり、石原夏織、他　Ｗatch　Ｌist_作成
 
 REM コマンドプロンプト で実行すると文字バケする >C.TEST69_2
-REM  CTRL+A で
+REM  CTRL+A で CTRL+C でコマンドプロンプト で実行すると少しよくなる
+
+REM TEST141 (PYTHON,TEST69,TEST142,TEST68 自動実行
+
+REM 以下TEST142 の追加、省略
+REM TEST150で TEST150 の実行bat自動作成、
+REM TEST151 でTEST54.PIN2 追加用 パラメータ自動作成
 
 
 chcp 65001
 
 
 TEST69 youtube.ych少女時代.html
+TEST142
 TEST68 ych少女時代
 
 TEST69 youtube.少女時代.html

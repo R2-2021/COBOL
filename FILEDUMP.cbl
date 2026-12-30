@@ -180,16 +180,31 @@
            05  FILLER          PIC  X(040) VALUE ALL "1234567890".
            05  FILLER          PIC  X(001) VALUE SPACE.
            05  FILLER          PIC  X(010) VALUE " 1 2 3 4 5".
-           05  FILLER          PIC  X(010) VALUE " 6 7 8 9 *".
+           05  FILLER          PIC  X(010) VALUE " 6 7 8 9 0".
            05  FILLER          PIC  X(010) VALUE "11 2 3 4 5".
-           05  FILLER          PIC  X(010) VALUE " 6 7 8 9 *".
+           05  FILLER          PIC  X(010) VALUE " 6 7 8 9 0".
            05  FILLER          PIC  X(010) VALUE "21 2 3 4 5".
-           05  FILLER          PIC  X(010) VALUE " 6 7 8 9 *".
+           05  FILLER          PIC  X(010) VALUE " 6 7 8 9 0".
            05  FILLER          PIC  X(010) VALUE "31 2 3 4 5".
-           05  FILLER          PIC  X(010) VALUE " 6 7 8 9 *".
+           05  FILLER          PIC  X(010) VALUE " 6 7 8 9 0".
            05  FILLER          PIC  X(001) VALUE SPACE.
            05  FILLER          PIC  X(020) VALUE "  Byte/   LEN       ".
            05  FILLER          PIC  X(004) VALUE " SEQ".
+
+       01  Output-Header-4.
+           05  FILLER          PIC  X(023) VALUE SPACE.
+           05  FILLER          PIC  X(040) VALUE
+               "         1         2         3         4".
+           05  FILLER          PIC  X(001) VALUE SPACE.
+           05  FILLER          PIC  X(010) VALUE "          ".
+           05  FILLER          PIC  X(010) VALUE "        10".
+           05  FILLER          PIC  X(010) VALUE "          ".
+           05  FILLER          PIC  X(010) VALUE "        20".
+           05  FILLER          PIC  X(010) VALUE "          ".
+           05  FILLER          PIC  X(010) VALUE "        30".
+           05  FILLER          PIC  X(010) VALUE "          ".
+           05  FILLER          PIC  X(010) VALUE "        40".
+           05  FILLER          PIC  X(001) VALUE SPACE.
 
        01  PIC-XX.
            05  FILLER          PIC  X(001) VALUE LOW-VALUES.
@@ -298,13 +313,15 @@
            IF      LFD-HED     =       "Y"
                    WRITE   POT1-REC    FROM    Output-Header-1
                    WRITE   POT1-REC    FROM    Output-Header-2
+                   WRITE   POT1-REC    FROM    Output-Header-4
                    WRITE   POT1-REC    FROM    Output-Header-3
-                   ADD     3            TO     WK-POT1-CNT
+                   ADD     4            TO     WK-POT1-CNT
 
                    WRITE   POT2-REC    FROM    Output-Header-1
                    WRITE   POT2-REC    FROM    Output-Header-2
+                   WRITE   POT2-REC    FROM    Output-Header-4
                    WRITE   POT2-REC    FROM    Output-Header-3
-                   ADD     3            TO     WK-POT2-CNT
+                   ADD     4            TO     WK-POT2-CNT
            END-IF
 
       *    CALL "COBDUMP" USING Output-Detail12
@@ -360,6 +377,9 @@
       *    *** SJIS CHECK
                    IF  LFD-KANJI = "SJIS"
                        PERFORM S210-10 THRU S210-EX
+                   ELSE
+      *    *** UTF8 CHECK
+                       PERFORM S220-10 THRU S220-EX
                    END-IF
 
                    IF Output-Sub = 1
@@ -379,7 +399,8 @@
 
       *    *** UTF-8 と思われる漢字の時、パディング文字をスペースに変更する
                    IF  LFD-KANJI = "UTF8"
-                     IF  ( PIC-X >= X"E0" AND PIC-X <= X"EF" ) AND
+                     IF  ( Buffer-Length >= Buffer-Sub + 2   ) AND
+                         ( PIC-X >= X"E0" AND PIC-X <= X"EF" ) AND
                          ( Buffer (Buffer-Sub + 1: 1) >= X"80" AND
                            Buffer (Buffer-Sub + 1: 1) <= X"BF" )
 
@@ -419,27 +440,49 @@
                                                OD2-ASCII (P2)
                             ELSE
                               IF  LFD-KANJI = "SJIS"
-                                 IF SW-KANJI = "1"
+                                 IF SW-KANJI = "1" OR "2"
+                                   IF SW-KANJI = "1"
                                     MOVE PIC-X TO OD1-ASCII (Output-Sub)
                                                   OD2-ASCII (P2)
-                                 ELSE
+                                   ELSE
                                     MOVE SPACE TO OD1-ASCII (Output-Sub)
                                                   OD2-ASCII (P2)
+                                   END-IF
+                                 ELSE
+                                   IF  ( PIC-X >= X"20" AND <= X"7E" )
+                                    OR ( PIC-X >= X"A0" AND <= X"DF" )
+                                    MOVE PIC-X TO OD1-ASCII (Output-Sub)
+                                                  OD2-ASCII (P2)
+                                   ELSE
+                                    MOVE SPACE TO OD1-ASCII (Output-Sub)
+                                                  OD2-ASCII (P2)
+                                   END-IF
                                  END-IF
                               ELSE
                                  IF SW-1 = ZERO
                                     MOVE PIC-X TO OD1-ASCII (Output-Sub)
-                                                   OD2-ASCII (P2)
+                                                  OD2-ASCII (P2)
                                  ELSE
                                     MOVE SPACE TO OD1-ASCII (Output-Sub)
-                                                   OD2-ASCII (P2)
+                                                  OD2-ASCII (P2)
                                  END-IF
                               END-IF
                             END-IF
-                        ELSE
+                       ELSE
                             IF  LFD-KANJI = "SJIS"
-                                MOVE PIC-X TO OD1-ASCII (Output-Sub)
-                                              OD2-ASCII (P2)
+                                 IF SW-KANJI = "1" OR "2"
+                                    MOVE PIC-X TO OD1-ASCII (Output-Sub)
+                                                  OD2-ASCII (P2)
+                                 ELSE
+                                   IF  ( PIC-X >= X"20" AND <= X"7E" )
+                                    OR ( PIC-X >= X"A0" AND <= X"DF" )
+                                    MOVE PIC-X TO OD1-ASCII (Output-Sub)
+                                                  OD2-ASCII (P2)
+                                   ELSE
+                                    MOVE SPACE TO OD1-ASCII (Output-Sub)
+                                                  OD2-ASCII (P2)
+                                   END-IF
+                                 END-IF
                             ELSE
       *    *** UTF8
 
@@ -463,11 +506,23 @@
                                     MOVE ZERO  TO SW-1
                                 END-EVALUATE
                               ELSE
-                                MOVE PIC-X TO OD1-ASCII (Output-Sub)
-                                              OD2-ASCII (P2)
+                                  IF ( SW-KANJI = "1" OR "2" OR "3")
+                                  OR ( SW-KANJI = "0" AND
+                                    (( PIC-X >= X"20" AND <= X"7E" )
+                                  OR ( PIC-X >= X"A0" AND <= X"DF" )))
+
+                                    MOVE PIC-X TO OD1-ASCII (Output-Sub)
+                                                  OD2-ASCII (P2)
+                                  ELSE
+                                    MOVE SPACE TO OD1-ASCII (Output-Sub)
+                                                  OD2-ASCII (P2)
+                                  END-IF
                               END-IF
+      *                              MOVE PIC-X TO OD1-ASCII (Output-Sub)
+      *                                            OD2-ASCII (P2)
+      *                        END-IF
                             END-IF
-                        END-IF
+                       END-IF
                    END-IF
 
                    IF  Output-Sub = 100
@@ -673,6 +728,9 @@
       *    *** SJIS CHECK
                    IF  LFD-KANJI = "SJIS"
                        PERFORM S210-10 THRU S210-EX
+                   ELSE
+      *    *** UTF8 CHECK
+                       PERFORM S220-10 THRU S220-EX
                    END-IF
 
                    IF Output-Sub = 1
@@ -712,10 +770,11 @@
 
       *    *** UTF-8 と思われる漢字の時、パディング文字をスペースに変更する
                    IF  LFD-KANJI = "UTF8"
-                     IF  ( PIC-X >= X"E0" AND PIC-X <= X"EF" ) AND
+                     IF  ( Buffer-Length >= Buffer-Sub + 2   ) AND
+                         ( PIC-X >= X"E0" AND PIC-X <= X"EF" ) AND
                          ( Buffer (Buffer-Sub + 1: 1) >= X"80" AND
-                                                      <= X"BF" ) AND
-                         ( Buffer-Sub  + 2 <= Buffer-Length )
+                                                      <= X"BF" ) 
+      *                   ( Buffer-Sub  + 2 <= Buffer-Length )
                          MOVE    "Y"       TO     SW-UTF8
                          ADD     1         TO     P1
                                                   P2
@@ -759,6 +818,11 @@
                         END-IF
                    ELSE
                      IF   LFD-KANJI = "SJIS"
+                         IF ( SW-KANJI = "1" OR "2" )
+                         OR ( SW-KANJI = "0" AND
+                           (( PIC-X >= X"20" AND <= X"7E" )
+                         OR ( PIC-X >= X"A0" AND <= X"DF" )))
+
                                MOVE PIC-X TO OD1-ASCII (Output-Sub)
                                              OD2-ASCII (P2)
 
@@ -766,14 +830,22 @@
                                    MOVE PIC-X TO OD4-ASCII (Output-Sub)
                                                  OD42-ASCII2 (P2-2)
                                END-IF
+                          ELSE
+
+                               MOVE SPACE TO OD1-ASCII (Output-Sub)
+                                             OD2-ASCII (P2)
+
+                               IF Buffer-Length <= 40
+                                   MOVE SPACE TO OD4-ASCII (Output-Sub)
+                                                 OD42-ASCII2 (P2-2)
+                               END-IF
+                          END-IF
                      ELSE
-                        EVALUATE TRUE
+                         IF ( SW-KANJI = "1" OR "2" OR "3")
+                         OR ( SW-KANJI = "0" AND
+                           (( PIC-X >= X"20" AND <= X"7E" )
+                         OR ( PIC-X >= X"A0" AND <= X"DF" )))
 
-                           WHEN  ( Buffer-Length - 2 = Output-Sub
-                                OR Buffer-Length - 1 = Output-Sub
-                                OR Buffer-Length     = Output-Sub )
-                             AND ( Buffer (Buffer-Length - 2:1) >= X"E0"
-                                 AND PIC-X <= X"EF" )
                                MOVE PIC-X TO OD1-ASCII (Output-Sub)
                                              OD2-ASCII (P2)
 
@@ -781,37 +853,16 @@
                                    MOVE PIC-X TO OD4-ASCII (Output-Sub)
                                                  OD42-ASCII2 (P2-2)
                                END-IF
+                          ELSE
 
-                           WHEN  Buffer-Length = Output-Sub
-                            AND (( PIC-X >= X"E0" AND PIC-X <= X"EF" )
-                              OR ( PIC-X >= X"80" AND PIC-X <= X"BF" ))
-                                MOVE SPACE TO OD1-ASCII (Output-Sub)
-                                              OD2-ASCII (P2)
-
-                                IF Buffer-Length <= 40
-                                   MOVE SPACE TO OD4-ASCII (Output-Sub)
-                                                 OD42-ASCII2 (P2-2)
-                                END-IF
-
-                           WHEN  Buffer-Length - 1 = Output-Sub
-                            AND ( PIC-X >= X"E0" AND PIC-X <= X"EF" )
-                                MOVE SPACE TO OD1-ASCII (Output-Sub)
-                                              OD2-ASCII (P2)
-
-                                IF Buffer-Length <= 40
-                                   MOVE SPACE TO OD4-ASCII (Output-Sub)
-                                                 OD42-ASCII2 (P2-2)
-                                END-IF
-
-                           WHEN OTHER
-                               MOVE PIC-X TO OD1-ASCII (Output-Sub)
+                               MOVE SPACE TO OD1-ASCII (Output-Sub)
                                              OD2-ASCII (P2)
 
                                IF Buffer-Length <= 40
-                                   MOVE PIC-X TO OD4-ASCII (Output-Sub)
+                                   MOVE SPACE TO OD4-ASCII (Output-Sub)
                                                  OD42-ASCII2 (P2-2)
                                END-IF
-                       END-EVALUATE
+                          END-IF
                      END-IF
                    END-IF
 
@@ -844,8 +895,9 @@
                        ADD   1        TO   WK-POT1-CNT
 
                        IF  LFD-HED  =  "A"
+                           WRITE   POT1-REC    FROM    Output-Header-4
                            WRITE   POT1-REC    FROM    Output-Header-3
-                           ADD   1        TO   WK-POT1-CNT
+                           ADD   2        TO   WK-POT1-CNT
                        END-IF
 
                        IF  SW-UTF8 = "Y"
@@ -865,8 +917,9 @@
                        ADD   1        TO   WK-POT2-CNT
 
                        IF  LFD-HED  =  "A"
-                           WRITE   POT2-REC   FROM    Output-Header-3
-                           ADD   1        TO   WK-POT2-CNT
+                           WRITE   POT2-REC    FROM    Output-Header-4
+                           WRITE   POT2-REC    FROM    Output-Header-3
+                           ADD   2        TO   WK-POT2-CNT
                        END-IF
 
                        IF  SW-UTF8 = "Y"
@@ -960,33 +1013,58 @@
       *    *** SJIS CHECK
 
       *    *** SJIS １バイト目からチェック、
-      *    *** SJIS なら"1"、
-      *    ***  既に"1"の時、"0" に戻す
-      *    ***  その他の時、"1"
-      *    ***  1234567890123456
-      *    ***  漢字  => 1:2 漢字
-      *    ***   漢字 => 2:2 漢字となる事もあるため、
-      *    *** 漢字２バイト目チェックで、"0"にリセットする
-      *    ***  
        S210-10.
 
       *    *** SJIS 漢字範囲
-           IF    ( Buffer (Buffer-Sub:2) >= X"8140" AND 
-                   Buffer (Buffer-Sub:2) <= X"9FFC" )   OR
-                 ( Buffer (Buffer-Sub:2) >= X"E040" AND 
-                   Buffer (Buffer-Sub:2) <= X"EAA4" )
-               IF  SW-KANJI = "1"
-                   MOVE    "0"       TO      SW-KANJI
-               ELSE
-                   MOVE    "1"       TO      SW-KANJI
-               END-IF
+           IF    ( Buffer-Length >= Buffer-Sub + 1 ) AND
+               ((( Buffer (Buffer-Sub:1)     >= X"81" AND <= X"9F" )
+              OR ( Buffer (Buffer-Sub:1)     >= X"E0" AND <= X"E9" ))
+             AND ( Buffer (Buffer-Sub + 1:1) >= X"40" AND <= X"FC" ))
+           OR   (( Buffer (Buffer-Sub:1)     >= X"EA" )
+             AND ( Buffer (Buffer-Sub + 1:1) >= X"40" AND <= X"A4" ))
+      *    *** SJIS 漢字1バイト目
+      *    *** |:7C は直前の漢字２バイト目と判定すると、SJIS漢字に判定
+      *    *** されるため、このロジックにした
+                   IF  SW-KANJI = "1"
+                       MOVE    "2"       TO      SW-KANJI
+                   ELSE
+                       MOVE    "1"       TO      SW-KANJI
+                   END-IF
            ELSE
-      *    *** SJIS 漢字以外の時、"0"
-      *    *** 
-                   MOVE    "0"       TO      SW-KANJI
+      *    *** SJIS 漢字2バイト目
+                   IF  SW-KANJI = "1"
+                       MOVE    "2"       TO      SW-KANJI
+                   ELSE
+                       MOVE    "0"       TO      SW-KANJI
+                   END-IF
            END-IF
            .
        S210-EX.
+           EXIT.
+
+      *    *** UTF8 CHECK
+       S220-10.
+
+      *    *** UTF8 漢字範囲
+           IF  ( Buffer-Length >= Buffer-Sub + 2   ) AND
+               ( Buffer (Buffer-Sub:1)      >= X"E0" AND <= X"EF" ) AND
+               ( Buffer (Buffer-Sub + 1: 1) >= X"80" AND <= X"BF" ) 
+      *    *** UTF8 漢字1バイト目
+                   MOVE    "1"       TO      SW-KANJI
+           ELSE
+      *    *** UTF8 漢字2バイト目
+                   IF  SW-KANJI = "1"
+                       MOVE    "2"       TO      SW-KANJI
+                   ELSE
+                       IF  SW-KANJI = "2"
+                           MOVE    "3"       TO      SW-KANJI
+                       ELSE
+                           MOVE    "0"       TO      SW-KANJI
+                       END-IF
+                   END-IF
+           END-IF
+           .
+       S220-EX.
            EXIT.
 
       *    *** CLOSE

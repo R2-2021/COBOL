@@ -1,5 +1,36 @@
 REM YouTube ŒŸõ ©“®Às SJIS ‚Å•Û‘¶‚·‚é
 REM ƒRƒ}ƒ“ƒh ƒvƒƒ“ƒvƒg‚ÅÀs‚Ì>C.TEST141  “ => ““ ‚É‚·‚é•K—v‚ª‚ ‚é
+REM C.TEST150_XXX ‚É‚àbat—L‚è
+
+TEST141 "https://www.youtube.com/results?search_query=%E7%8C%AB" ”L
+
+TEST141 "https://www.youtube.com/results?search_query=%E9%BB%92%E7%8C%AB" •”L
+
+TEST141 "https://www.youtube.com/results?search_query=%E7%99%BD%E7%8C%AB" ”’”L
+
+TEST141 "https://www.youtube.com/results?search_query=%E4%B8%89%E6%AF%9B%E7%8C%AB" O–Ñ”L
+
+TEST141 "https://www.youtube.com/results?search_query=%E5%AD%90%E7%8C%AB" q”L
+
+TEST141 "https://www.youtube.com/results?search_query=%E7%8C%AB_%E5%96%8B%E3%82%8B" ”L_’‚é
+
+TEST141 "https://www.youtube.com/results?search_query=%E7%8C%AB_%E3%83%81%E3%83%A5%E3%83%BC%E3%83%AB" ”L_ƒ`ƒ…[ƒ‹
+
+TEST141 "https://www.youtube.com/results?search_query=%E7%8C%AB%E5%B3%B6" ”L“‡
+
+TEST141 "https://www.youtube.com/results?search_query=%E7%8C%AB_%E5%96%A7%E5%98%A9" ”L_Œ–‰Ü
+
+TEST141 "https://www.youtube.com/results?search_query=%E7%A5%9E%E7%8C%AB" _”L
+
+TEST141 "https://www.youtube.com/results?search_query=%E7%8C%AB_%E6%95%A3%E6%AD%A9" ”L_U•à
+
+TEST141 "https://www.youtube.com/results?search_query=%E7%8C%AB_%E9%9B%AA" ”L_á
+
+TEST141 "https://www.youtube.com/results?search_query=%E7%8C%AB_%E3%83%9E%E3%82%BF%E3%82%BF%E3%83%93" ”L_ƒ}ƒ^ƒ^ƒr
+
+TEST141 "https://www.youtube.com/results?search_query=AiScReam" AiScReam
+
+TEST141 "https://www.youtube.com/results?search_query=%E5%BC%B5%E5%AE%B6%E7%95%8C" ’£‰ÆŠE
 
 TEST141 "https://www.youtube.com/results?search_query=%E5%A4%A7%E7%86%8A%E5%92%8C%E5%A5%8F" ‘åŒF˜a‘t
 

@@ -1,5 +1,10 @@
-      *    *** Open COBOL より改変
-      *    *** 
+      *    *** Open COBOL より改変 項目16進数、ANK、漢字表示
+
+      *    *** OPEN SOURCE COBOL SJIS でインストールしたので、
+      *    *** CHCP 65001 指定して、
+      *    *** UTF8漢字コード DISPLAYで出力しても、漢字表示されない為、
+      *    *** 漢字コードSJISのみ対応した
+
        IDENTIFICATION DIVISION.
        PROGRAM-ID. COBDUMP.
 
@@ -60,7 +65,8 @@
       *         '=============================================== ' &
       *         '================'.
                '01=02=03=04=05=06=07=08=09=10=11=12=13=14=15=16 ' &
-               '====5====1====5='.
+      *         '====5====1====5='.
+               '1234567890123456'.
 
        01  PIC-XX.
            05  FILLER          PIC  X(001) VALUE LOW-VALUE.
@@ -130,6 +136,7 @@
       *    *** X"20"=SPACE ANK 以外SPACEセット 
                    IF    ( PIC-X <  X"20")
                       OR ( PIC-X =  X"7F")
+      *    *** SJIS 漢字２バイト目　X"40">= <=X"FC"
                       OR ( PIC-X >= X"FD" AND <= X"FF")
                             MOVE SPACE TO OD-ASCII (Output-Sub)
                    ELSE
@@ -138,14 +145,32 @@
                             IF   Buffer-Sub = 1
                                  MOVE PIC-X TO OD-ASCII (Output-Sub)
                             ELSE
-                                 IF SW-KANJI = "1"
+                                 IF SW-KANJI = "1" OR "2"
+                                   IF SW-KANJI = "1"
                                      MOVE PIC-X TO OD-ASCII (Output-Sub)
-                                 ELSE
+                                   ELSE
                                      MOVE SPACE TO OD-ASCII (Output-Sub)
+                                   END-IF
+                                 ELSE
+                                   IF  ( PIC-X >= X"20" AND <= X"7E" )
+                                    OR ( PIC-X >= X"A0" AND <= X"DF" )
+                                     MOVE PIC-X TO OD-ASCII (Output-Sub)
+                                   ELSE
+                                     MOVE SPACE TO OD-ASCII (Output-Sub)
+                                   END-IF
                                  END-IF
                             END-IF
                        ELSE
-                            MOVE PIC-X TO OD-ASCII (Output-Sub)
+                                 IF SW-KANJI = "1" OR "2"
+                                     MOVE PIC-X TO OD-ASCII (Output-Sub)
+                                 ELSE
+                                   IF  ( PIC-X >= X"20" AND <= X"7E" )
+                                    OR ( PIC-X >= X"A0" AND <= X"DF" )
+                                     MOVE PIC-X TO OD-ASCII (Output-Sub)
+                                   ELSE
+                                     MOVE SPACE TO OD-ASCII (Output-Sub)
+                                   END-IF
+                                 END-IF
                        END-IF
                    END-IF
 
@@ -214,30 +239,30 @@
       *    *** SJIS CHECK
 
       *    *** SJIS １バイト目からチェック、
-      *    *** SJIS なら"1"、
-      *    ***  既に"1"の時、"0" に戻す
-      *    ***  その他の時、"1"
-      *    ***  1234567890123456
-      *    ***  漢字  => 1:2 漢字
-      *    ***   漢字 => 2:2 漢字となる事もあるため、
-      *    *** 漢字２バイト目チェックで、"0"にリセットする
-      *    ***  
        S210-10.
 
       *    *** SJIS 漢字範囲
-           IF    ( Buffer (Buffer-Sub:2) >= X"8140" AND 
-                   Buffer (Buffer-Sub:2) <= X"9FFC" )   OR
-                 ( Buffer (Buffer-Sub:2) >= X"E040" AND 
-                   Buffer (Buffer-Sub:2) <= X"EAA4" )
-               IF  SW-KANJI = "1"
-                   MOVE    "0"       TO      SW-KANJI
-               ELSE
-                   MOVE    "1"       TO      SW-KANJI
-               END-IF
+           IF    ( Buffer-Length >= Buffer-Sub + 1 ) AND
+               ((( Buffer (Buffer-Sub:1)     >= X"81" AND <= X"9F" )
+              OR ( Buffer (Buffer-Sub:1)     >= X"E0" AND <= X"E9" ))
+             AND ( Buffer (Buffer-Sub + 1:1) >= X"40" AND <= X"FC" ))
+           OR   (( Buffer (Buffer-Sub:1)     >= X"EA" )
+             AND ( Buffer (Buffer-Sub + 1:1) >= X"40" AND <= X"A4" ))
+      *    *** SJIS 漢字1バイト目
+      *    *** |:7C は直前の漢字２バイト目と判定すると、SJIS漢字に判定
+      *    *** されるため、このロジックにした
+                   IF  SW-KANJI = "1"
+                       MOVE    "2"       TO      SW-KANJI
+                   ELSE
+                       MOVE    "1"       TO      SW-KANJI
+                   END-IF
            ELSE
-      *    *** SJIS 漢字以外の時、"0"
-      *    *** 
-                   MOVE    "0"       TO      SW-KANJI
+      *    *** SJIS 漢字2バイト目
+                   IF  SW-KANJI = "1"
+                       MOVE    "2"       TO      SW-KANJI
+                   ELSE
+                       MOVE    "0"       TO      SW-KANJI
+                   END-IF
            END-IF
            .
        S210-EX.
