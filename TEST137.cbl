@@ -31,7 +31,7 @@
 
        01  WORK-AREA.
            03  WK-PGM-NAME     PIC  X(008) VALUE "TEST137 ".
-
+      *    *** TEST53_girl_kr3.PIN1 削除済なので、処理した？？？
            03  WK-PIN1-F-NAME  PIC  X(032) VALUE
                "TEST53_girl_kr3.PIN1".
            03  WK-POT1-F-NAME  PIC  X(032) VALUE "TEST53_girl_kr2.PIN1".

@@ -1,7 +1,7 @@
-#bookmarks.html.xvi
+202701
 minnano-av.ロリ.html
+#bookmarks.html.xvi
 MissAV.奏音かのん.html
-202607
 
 minnano-av.巨乳.html
 
@@ -115,6 +115,35 @@ REM   *    *** TEST50 アニメ 年代順 ｈｔｍｌ 作成
 
 202607
 202505
+
+
+
+C.FILEITEM.T032.bat
+REM 女優順 アニメリスト出力
+
+
+REM TEST10 html => プログラムで処理しやすいように分解して出力
+
+REM アニメイト アニメ一覧の時 YYYYMM 指定
+
+TEST10 202607
+
+REM Googleクロームのブックマークの時、
+
+TEST10 #bookmarks.html.xvi
+
+
+REM TEST48 UTF8=>SJIS 変換
+TEST48 TEST48.T004.PRM1
+
+REM CSV 固定長に変換
+TEST42 TEST42.T004.PRM1
+
+REM SORT 女優順
+COBSORT COBSORT.T022.PRM1
+
+REM FILEITEM
+FILEITEM FILEITEM.T032.PRM1 FILEITEM.0121.PRM2
 
 
 

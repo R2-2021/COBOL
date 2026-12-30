@@ -53,6 +53,8 @@
 
       *    *** IMG アンマッチデータ　次回 IMG HTML 追加してIMG データ
       *    *** TEST74.PIN2 へ
+      *    *** TEST74 では、この処理不要なので、◎データ出力し、PIN1に追加して
+      *    *** 出力する
        SELECT POT2-F           ASSIGN   WK-POT2-F-NAME
            ORGANIZATION LINE   SEQUENTIAL.
 
@@ -83,7 +85,8 @@
        01  POT1-REC.
            03  FILLER          PIC  X(1000).
 
-       FD  POT2-F.
+       FD  POT2-F
+           RECORD VARYING DEPENDING ON WK-POT2-LEN.
        01  POT2-REC.
            03  FILLER          PIC  X(1000).
 
@@ -100,17 +103,11 @@
            03  WK-POT1-F-NAME  PIC  X(032) VALUE "TEST74.POT1".
            03  WK-POT2-F-NAME  PIC  X(032) VALUE "TEST74.POT2".
 
-           03  WK-PIN1-STATUS  PIC  9(002) VALUE ZERO.
-           03  WK-PIN2-STATUS  PIC  9(002) VALUE ZERO.
-           03  WK-PIN4-STATUS  PIC  9(002) VALUE ZERO.
-           03  WK-PIN5-STATUS  PIC  9(002) VALUE ZERO.
-           03  WK-POT1-STATUS  PIC  9(002) VALUE ZERO.
-           03  WK-POT2-STATUS  PIC  9(002) VALUE ZERO.
-
            03  WK-PIN1-EOF     PIC  X(001) VALUE LOW-VALUE.
            03  WK-PIN2-EOF     PIC  X(001) VALUE LOW-VALUE.
            03  WK-PIN4-EOF     PIC  X(001) VALUE LOW-VALUE.
            03  WK-PIN5-EOF     PIC  X(001) VALUE LOW-VALUE.
+           03  WK-POT2-EOF     PIC  X(001) VALUE LOW-VALUE.
 
            03  WK-PIN1-CNT     BINARY-LONG SYNC VALUE ZERO.
            03  WK-PIN2-CNT     BINARY-LONG SYNC VALUE ZERO.
@@ -118,6 +115,7 @@
            03  WK-PIN5-CNT     BINARY-LONG SYNC VALUE ZERO.
            03  WK-POT1-CNT     BINARY-LONG SYNC VALUE ZERO.
            03  WK-POT2-CNT     BINARY-LONG SYNC VALUE ZERO.
+           03  WK-POT2R-CNT    BINARY-LONG SYNC VALUE ZERO.
 
            03  WK-PIN1-CNT-E   PIC --,---,---,--9 VALUE ZERO.
            03  WK-PIN2-CNT-E   PIC --,---,---,--9 VALUE ZERO.
@@ -125,17 +123,20 @@
            03  WK-PIN5-CNT-E   PIC --,---,---,--9 VALUE ZERO.
            03  WK-POT1-CNT-E   PIC --,---,---,--9 VALUE ZERO.
            03  WK-POT2-CNT-E   PIC --,---,---,--9 VALUE ZERO.
+           03  WK-POT2R-CNT-E  PIC --,---,---,--9 VALUE ZERO.
 
            03  WK-PIN1-LEN     BINARY-LONG SYNC VALUE ZERO.
            03  WK-PIN2-LEN     BINARY-LONG SYNC VALUE ZERO.
            03  WK-PIN4-LEN     BINARY-LONG SYNC VALUE ZERO.
            03  WK-PIN5-LEN     BINARY-LONG SYNC VALUE ZERO.
+           03  WK-POT2-LEN     BINARY-LONG SYNC VALUE 1000.
 
            03  WK-A            PIC  X(1000) VALUE SPACE.
            03  WK-ID           PIC  X(040) VALUE SPACE.
            03  WK-TITLE        PIC  X(500) VALUE SPACE.
            03  WK-IMG          PIC  X(500) VALUE SPACE.
            03  WK-DISP         PIC  X(020) VALUE SPACE.
+           03  WK-HREF         PIC  X(2000) VALUE SPACE.
 
            03  WK-A-LEN        BINARY-LONG SYNC VALUE ZERO.
            03  WK-IMG-LEN      BINARY-LONG SYNC VALUE ZERO.
@@ -184,6 +185,7 @@
            03  J3              BINARY-LONG SYNC VALUE ZERO.
            03  J3-MAX          BINARY-LONG SYNC VALUE ZERO.
            03  J4              BINARY-LONG SYNC VALUE ZERO.
+           03  J5              BINARY-LONG SYNC VALUE ZERO.
            03  K               BINARY-LONG SYNC VALUE ZERO.
            03  L               BINARY-LONG SYNC VALUE ZERO.
            03  L2              BINARY-LONG SYNC VALUE ZERO.
@@ -220,7 +222,7 @@
            PERFORM S010-10     THRU    S010-EX
 
       *    *** READ PIN2
-           PERFORM S030-10     THRU    S030-EX
+      *     PERFORM S030-10     THRU    S030-EX
 
       *    *** IMG セットに規則性あったので、テーブルセットを止める
 
@@ -319,15 +321,36 @@
                    PERFORM S070-10     THRU    S070-EX
            END-PERFORM
 
-
-
            PERFORM UNTIL WK-PIN1-EOF = HIGH-VALUE
-
+      *    *** HREF
+                   IF      PIN1-REC (1:9) = '<A HREF="'
+                           MOVE    PIN1-REC    TO      WK-HREF
+                   END-IF
+      *    *** ◎
+                   IF      PIN1-REC (1:3) = X"E2978E"
+      *    *** PIN1 ◎データ出力
+                           PERFORM S130-10     THRU    S130-EX
+                   END-IF
       *    *** html 解析
                    PERFORM S100-10     THRU    S100-EX
 
       *    *** READ PIN1
                    PERFORM S020-10     THRU    S020-EX
+           END-PERFORM
+
+      *    *** POT2 に◎のデータのみ出力しているので、追加で再度出力する
+      *    *** POT2 CLOSE,OPEN
+           PERFORM S012-10     THRU    S012-EX
+
+      *    *** READ POT2
+           PERFORM S090-10     THRU    S090-EX
+
+           PERFORM UNTIL WK-POT2-EOF = HIGH-VALUE
+      *    *** html 解析
+                   PERFORM S100-10     THRU    S100-EX
+
+      *    *** READ POT2
+                   PERFORM S090-10     THRU    S090-EX
            END-PERFORM
 
       *    *** CLOSE
@@ -363,9 +386,28 @@
                                        POT1-REC
                                        POT2-REC
 
+           MOVE    "<H3"       TO      POT2-REC
+           WRITE   POT2-REC
+           ADD     1           TO      WK-POT2-CNT
+
+      *    *** お気に入り
+           MOVE    X"E3818AE6B097E381ABE585A5E3828A" TO
+                   POT2-REC
+           WRITE   POT2-REC
+           ADD     1           TO      WK-POT2-CNT
+
       *****     CALL "COBDUMP" USING  WK-DATA
            .
        S010-EX.
+           EXIT.
+
+      *    *** POT2 CLOSE,OPEN
+       S012-10.
+
+           CLOSE   POT2-F
+           OPEN    INPUT       POT2-F
+           .
+       S012-EX.
            EXIT.
 
       *    *** READ PIN1
@@ -375,14 +417,14 @@
                AT  END
 
                    DISPLAY WK-PGM-NAME " TITLE-ID ダブリ"
-                   PERFORM VARYING J3 FROM 1 BY 1
-                           UNTIL J3 > J3-MAX
-                           IF      TBL03-CNT (J3) NOT = ZERO 
-                                   DISPLAY TBL03-ITEM (J3) (1:80) 
+                   PERFORM VARYING J5 FROM 1 BY 1
+                           UNTIL J5 > J3-MAX
+                           IF      TBL03-CNT (J5) NOT = ZERO 
+                                   DISPLAY TBL03-ITEM (J5) (1:80)
                            END-IF
                    END-PERFORM
 
-]                   MOVE    HIGH-VALUE  TO      WK-PIN1-EOF
+                   MOVE    HIGH-VALUE  TO      WK-PIN1-EOF
       *             MOVE    "N"         TO      SW-FIRST
                NOT AT END
       *             IF      SW-FIRST    =       "N"
@@ -578,6 +620,21 @@
        S080-EX.
            EXIT.
 
+      *    *** READ POT2 (POT2=>PIN1 に追加して出力)
+       S090-10.
+
+           READ    POT2-F
+               AT  END
+                   MOVE    HIGH-VALUE  TO      WK-POT2-EOF
+               NOT AT END
+                   ADD     1           TO      WK-POT2R-CNT
+                   MOVE    POT2-REC    TO      PIN1-REC
+                   MOVE    WK-POT2-LEN TO      WK-PIN1-LEN
+           END-READ
+           .
+       S090-EX.
+           EXIT.
+
       *    *** html 解析
        S100-10.
 
@@ -756,6 +813,12 @@
                         OR WK-A (1:27) = "https://njavtv.com/dm221/ja"
                         OR WK-A (1:21) = "https://jable.tv/hot/"
                         OR WK-A (1:27) = "https://www.minnano-av.com/"
+                        OR WK-A (1:25) = "https://xn--vr-ig4a2erb1o" 
+                        OR WK-A (1:25) = "https://mizugispocos.com/"
+                        OR WK-A (1:17) = "file:///C:/Users/"
+                       OR WK-A (1:30) = "https://missav.ai/dm539/ja/new"
+                   OR WK-A (1:34) = "https://missav.ai/dm634/ja/release"
+           OR WK-A (1:42) = "https://missav.ai/dm817/ja/uncensored-leak"
 
                         OR WK-COUNT-1 NOT = ZERO
                         OR WK-COUNT-2 NOT = ZERO
@@ -820,15 +883,6 @@
                    MOVE    WK-A (1:WK-A-LEN) TO POT2-REC
                    MOVE    " , , ,"    TO      POT2-REC (WK-A-LEN + 1:6)
                    WRITE   POT2-REC
-
-                   IF      WK-POT2-STATUS =    ZERO
-                           ADD     1           TO      WK-POT2-CNT
-                   ELSE
-                           DISPLAY WK-PGM-NAME 
-                                   " POT2-F WRITE ERROR STATUS="
-                                   WK-POT2-STATUS
-                           STOP    RUN
-                   END-IF
 
                WHEN TBL01-ID (TBL01-IDX)  =  WK-ID
 
@@ -937,15 +991,38 @@
            MOVE    J3          TO      J4
            MOVE    TBL03-ITEM-LEN (J3) TO L4
 
-           PERFORM VARYING J3 FROM 1 BY 1
-                   UNTIL J3 = J3-MAX
+      *    *** S090-10 READ POT2-F 行っているが、すでに読み込んだデータ
+      *    *** なので、すべてヒットしてしまうが。ダブリチェックは
+      *    *** S020-10 で行っているため、下記はそのままにしておく
+           PERFORM VARYING J5 FROM 1 BY 1
+      *    *** = にしないと、今セットしたデータとヒットしまうため
+                   UNTIL J5 = J3-MAX
                    IF      TBL03-ITEM (J4) (1:L4) = 
-                           TBL03-ITEM (J3) (1:L4)
-                           ADD     1           TO       TBL03-CNT (J3)
+                           TBL03-ITEM (J5) (1:L4)
+                           ADD     1           TO       TBL03-CNT (J5)
                    END-IF
            END-PERFORM
            .
        S122-EX.
+           EXIT.
+           .
+
+      *    *** PIN1 ◎データ出力
+       S130-10.
+
+           MOVE    WK-HREF     TO      POT2-REC
+           WRITE   POT2-REC
+           ADD     1           TO      WK-POT2-CNT
+
+           MOVE    PIN1-REC    TO      POT2-REC
+           WRITE   POT2-REC
+           ADD     1           TO      WK-POT2-CNT
+
+      *     MOVE    "P"         TO      WFD-ID
+      *     CALL    "FILEDUMP"  USING   WFD-FILEDUMP-AREA
+      *                                 POT2-REC
+           .
+       S130-EX.
            EXIT.
 
       *    *** CLOSE
@@ -1010,6 +1087,8 @@
            MOVE    WK-POT2-CNT TO      WK-POT2-CNT-E
            DISPLAY WK-PGM-NAME " POT2 件数 = " WK-POT2-CNT-E
                    " (" WK-POT2-F-NAME ")"
+           MOVE    WK-POT2R-CNT TO     WK-POT2R-CNT-E
+           DISPLAY WK-PGM-NAME " POT2R件数 = " WK-POT2R-CNT-E
 
            MOVE    "E"         TO      WDT-DATE-TIME-ID
            CALL    "DATETIME"  USING   WDT-DATETIME-AREA

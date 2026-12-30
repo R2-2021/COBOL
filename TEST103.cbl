@@ -410,10 +410,18 @@
 
            MOVE    SPACE       TO      WK-REC
            MOVE    ZERO        TO      WK-T-LEN
-           UNSTRING PIN1-REC
+           IF      PIN1-REC (J:32) =
+                   "https://www.youtube.com/watch?v="
+               UNSTRING PIN1-REC
                    DELIMITED BY "&t=" OR "&amp" OR ",,     "
                    INTO
                    WK-REC     COUNT    WK-T-LEN
+           ELSE
+               UNSTRING PIN1-REC
+                   DELIMITED BY ",,     "
+                   INTO
+                   WK-REC     COUNT    WK-T-LEN
+           END-IF
 
            MOVE    WK-T-LEN    TO      WK-PIN1-LEN
 
