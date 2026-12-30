@@ -108,6 +108,7 @@
 
            03  WK-ID0          PIC  X(1000) VALUE LOW-VALUE.
            03  WK-ID           PIC  X(1000) VALUE LOW-VALUE.
+           03  WK-ID-DELI      PIC  X(005)  VALUE SPACE.
            03  WK-TITLE        PIC  X(1000) VALUE SPACE.
            03  WK-BR           PIC  X(1000) VALUE SPACE.
            03  WK-HTTPS        PIC  X(1000) VALUE SPACE.
@@ -121,6 +122,8 @@
            03  WK-HTTPS-LEN    BINARY-LONG SYNC VALUE ZERO.
            03  WK-IMG-LEN      BINARY-LONG SYNC VALUE ZERO.
            03  WK-STR-PTR      BINARY-LONG SYNC VALUE ZERO.
+           03  WK-END-PTR      BINARY-LONG SYNC VALUE ZERO.
+
            03  WK-ARGUMENT-NUMBER BINARY-LONG SYNC VALUE ZERO.
 
            COPY    CPFILEDUMP  REPLACING ==:##:== BY ==WFD==.
@@ -138,7 +141,7 @@
            03  SW-SEARCH       PIC  X(001) VALUE "N".
 
        01  TBL-AREA.
-           03  TBL01-AREA      OCCURS 3000.
+           03  TBL01-AREA      OCCURS 15000.
              05  TBL01-ID      PIC  X(1000) VALUE HIGH-VALUE.
              05  TBL01-ID-LEN  BINARY-LONG SYNC VALUE ZERO.
              05  TBL01-HIT     PIC  X(001) VALUE HIGH-VALUE.
@@ -153,13 +156,13 @@
            PERFORM S030-10     THRU    S030-EX
 
            PERFORM UNTIL WK-PIN2-EOF = HIGH-VALUE
+                   IF      WK-PIN2-LEN NOT = ZERO
       *    *** PIN2 TBL SET
-                   PERFORM S032-10     THRU    S032-EX
+                         PERFORM S032-10     THRU    S032-EX
+                   END-IF
       *    *** READ PIN2
                    PERFORM S030-10     THRU    S030-EX
            END-PERFORM
-
-
 
       *    *** READ PIN1
            PERFORM S020-10     THRU    S020-EX
@@ -251,16 +254,23 @@
                    MOVE    HIGH-VALUE  TO      WK-PIN2-EOF
                NOT AT END
                    ADD     1           TO      WK-PIN2-CNT
+      *             MOVE    " ,"        TO   PIN2-REC (WK-PIN2-LEN + 1:2)
+                   MOVE    ","         TO   PIN2-REC (WK-PIN2-LEN + 1:1)
+      *             ADD     2           TO       WK-PIN2-LEN
+
+      *    *** " ," で分離すると、WK-ID が１バイト多くなってヒットしない
                    UNSTRING PIN2-REC
-                           DELIMITED BY " ," OR "     "
-                           INTO
+      *                     DELIMITED BY " ," OR "     "
+                           DELIMITED BY ","
+                       INTO
       *                     WK-ID0
-                           WK-ID  COUNT WK-ID-LEN
+                           WK-ID  COUNT WK-ID-LEN 
+                   END-UNSTRING
       *                     DISPLAY "WK-ID=" WK-ID
       *                              " WK-ID-LEN=" WK-ID-LEN
       *             MOVE    PIN2-REC    TO      WK-ID
       *             MOVE    WK-PIN2-LEN TO      WK-ID-LEN
-      
+
            END-READ
            .
        S030-EX.
@@ -270,7 +280,7 @@
        S032-10.
 
            ADD     1           TO      I
-           IF      I           >       3000
+           IF      I           >       15000
                    DISPLAY WK-PGM-NAME
                            " TBL01-TBL OVER I=" I
                    STOP    RUN
@@ -292,28 +302,31 @@
        S100-10.
 
            MOVE    "N"         TO      SW-SEARCH
+
            PERFORM VARYING J FROM 1 BY 1
                    UNTIL J > WK-PIN1-LEN
                       OR SW-SEARCH = "Y"
+
 
                PERFORM VARYING I FROM 1 BY 1
                        UNTIL I > I-MAX
                           OR SW-SEARCH = "Y"
 
                    MOVE    TBL01-ID-LEN (I) TO  K
-      *    *** コメントにした方が処理早い
-      *             COMPUTE J2 = J + K
-      *             IF  J2 > WK-PIN1-LEN
-      *                 CONTINUE
-      *             ELSE
       *    *** 最初の１バイトチェックしてから、全桁チェックした方が早い
-                     IF       PIN1-REC (J:1) =    TBL01-ID (I) (1:1)
+                   IF       PIN1-REC (J:1) =    TBL01-ID (I) (1:1)
+
                        IF       PIN1-REC (J:K) =    TBL01-ID (I) (1:K)
                            MOVE    "Y"         TO      SW-SEARCH
                        END-IF
-                     END-IF
-      *             END-IF
+                   END-IF
                END-PERFORM
+
+      *    *** 次は、参照範囲外の為
+               COMPUTE J2 = J + K
+               IF      J2          >       WK-PIN1-LEN
+                       MOVE    WK-PIN1-LEN TO      J
+               END-IF
 
            END-PERFORM
 

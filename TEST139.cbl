@@ -12,13 +12,33 @@
       *    *** CTRL+A CTRL+C でファイル minnano-av.XXXX.html を作成
       *    *** または、Pythonで該当ページのhtmlを取得してファイル作成する
       *    *** 
-      *    *** TEST10  (PIN2 1件目にファイル名 minnano-av.XXXX.html を指定)
+      *    *** 
+      *    *** TEST10  (PIN2 1件目にファイル名 minnano-av.XXXX.html 
+      *    ***          または、下記のようなアギューメントで指定)
       *    ***   ↓
+      *    ***   ↓      TEST10 minnano-av.XXXX.html
+      *    ***   ↓        ↓
+      *    ***   ↓      TEST146 (追加分、おもに別名分)
+      *    ***   ↓        ↓
+      *    ***   ↓        ↓
+      *    ***   ↓     <---
       *    *** TEST139
       *    ***   ↓
-      *    *** TEST53 065
-      *    ***   ↓
-      *    *** TEST54
+      *    ***   ↓ --->   TEST149
+      *    ***   ↓           ↓       TEST103.ＭｉｓｓａｖA.PIN2 にふりがな
+      *    ***   ↓        TEST145 A   付かない時、TEST146 で女優情報追加しを再実行する
+      *    ***   ↓           ↓
+      *    ***   ↓        TEST104 A00000
+      *    ***   ↓           ↓
+      *    ***   ↓           ↓
+      *    ***   ↓           ↓
+      *    *** TEST53 065  TEST53 32 02
+      *    ***   ↓           ↓
+      *    *** TEST54      TEST54
+      *    ***                ↓
+      *    ***             TEST53 32 05
+      *    ***                ↓
+      *    ***             TEST54
 
        IDENTIFICATION          DIVISION.
        PROGRAM-ID.             TEST139.
@@ -29,6 +49,12 @@
 
       *    *** TEST10.POT1 HTML 解析データ
        SELECT PIN1-F           ASSIGN   WK-PIN1-F-NAME
+           ORGANIZATION LINE   SEQUENTIAL.
+
+      *    *** TEST146 追加分データ
+      *    *** レコード形式、POT1と同じにてテーブルにセットする
+      *    *** 名前ダブっていても内部で削除の処理している 
+       SELECT PIN2-F           ASSIGN   WK-PIN2-F-NAME
            ORGANIZATION LINE   SEQUENTIAL.
 
       *    *** html データ
@@ -43,21 +69,34 @@
        01  PIN1-REC.
            03  FILLER          PIC  X(1000).
 
+       FD  PIN2-F
+           RECORD VARYING DEPENDING ON WK-PIN2-LEN.
+       01  PIN2-REC.
+           03  FILLER          PIC  X(1000).
+
        FD  POT1-F.
        01  POT1-REC.
-           03  FILLER          PIC  X(2000).
+           03  FILLER          PIC  X(1000).
 
        WORKING-STORAGE         SECTION.
        01  WORK-AREA.
            03  WK-PGM-NAME     PIC  X(008) VALUE "TEST139 ".
 
            03  WK-PIN1-F-NAME  PIC  X(032) VALUE "TEST10.POT1".
+      *     03  WK-PIN2-F-NAME  PIC  X(032) VALUE "TEST146.POT1".
+      *    *** TEST146.POT1 => TEST139.PIN2 追加しておく
+      *    *** 名前ダブっていても問題ない
+      *    *** デビュー年月入っているか確認する
+           03  WK-PIN2-F-NAME  PIC  X(032) VALUE "TEST139.PIN2".
            03  WK-POT1-F-NAME  PIC  X(032) VALUE "TEST139.POT1".
 
            03  WK-PIN1-EOF     PIC  X(001) VALUE LOW-VALUE.
+           03  WK-PIN2-EOF     PIC  X(001) VALUE LOW-VALUE.
 
            03  WK-PIN1-CNT     BINARY-LONG SYNC VALUE ZERO.
+           03  WK-PIN2-CNT     BINARY-LONG SYNC VALUE ZERO.
            03  WK-POT1-CNT     BINARY-LONG SYNC VALUE ZERO.
+
            03  WK-JYOYU-CNT    BINARY-LONG SYNC VALUE ZERO.
            03  WK-DABURI-CNT   BINARY-LONG SYNC VALUE ZERO.
            03  WK-NEN-CNT      BINARY-LONG SYNC VALUE ZERO.
@@ -65,10 +104,12 @@
            03  WK-NEN-D        BINARY-LONG SYNC VALUE ZERO.
 
            03  WK-PIN1-CNT-E   PIC --,---,---,--9 VALUE ZERO.
+           03  WK-PIN2-CNT-E   PIC --,---,---,--9 VALUE ZERO.
            03  WK-POT1-CNT-E   PIC --,---,---,--9 VALUE ZERO.
            03  WK-JYOYU-CNT-E  PIC --,---,---,--9 VALUE ZERO.
            03  WK-DABURI-CNT-E  PIC --,---,---,--9 VALUE ZERO.
 
+           03  WK-PIN2-LEN     BINARY-LONG SYNC VALUE ZERO.
            03  WK-PIN1-LEN     BINARY-LONG SYNC VALUE ZERO.
 
       *    *** 女優情報サイト
@@ -120,6 +161,8 @@
       *    ***  名
              05                PIC  X(004) VALUE X"20E5908D".
 
+           03  WK-TITLE5       PIC  X(100) VALUE SPACE.
+
       *    *** 初期値 MODE=AA   (ANK=>ANK)
            03  WK-MODE         PIC  X(002) VALUE "AA".
       *    *** 初期値 HENKAN=US (UTF8=>SJIS)
@@ -147,6 +190,7 @@
            03  P3              BINARY-LONG SYNC VALUE ZERO.
            03  P4              BINARY-LONG SYNC VALUE ZERO.
            03  P5              BINARY-LONG SYNC VALUE ZERO.
+           03  P6              BINARY-LONG SYNC VALUE ZERO.
            03  X1              BINARY-LONG SYNC VALUE ZERO.
 
       *    *** あいうえお順
@@ -219,6 +263,21 @@
                    PERFORM S020-10     THRU    S020-EX
            END-PERFORM
 
+      *    *** READ PIN2
+           PERFORM S030-10     THRU    S030-EX
+
+           PERFORM UNTIL WK-PIN2-EOF = HIGH-VALUE
+      *    *** 「ＡＬＬ」AV女優一覧
+      *    *** の時のみ、テーブルに追加する
+                   IF      WK-TITLE5 (1:29) =
+           X"E3808CEFBCA1EFBCACEFBCACE3808D4156E5A5B3E584AAE4B880E8A6A7"
+      *    *** PIN2 追加分　テーブルセット
+                           PERFORM S140-10     THRU    S140-EX
+                   END-IF
+      *    *** READ PIN2
+                   PERFORM S030-10     THRU    S030-EX
+           END-PERFORM
+
            DISPLAY WK-PGM-NAME " K1-MAX=" K1-MAX
 
            SORT    TBL01-AREA
@@ -254,6 +313,7 @@
                                        POT1-REC
 
            OPEN    INPUT       PIN1-F
+                               PIN2-F
                    OUTPUT      POT1-F
 
            MOVE    "O"         TO      WFD-ID
@@ -278,6 +338,19 @@
        S020-EX.
            EXIT.
 
+      *    *** READ PIN2
+       S030-10.
+
+           READ    PIN2-F
+               AT  END
+                  MOVE    HIGH-VALUE  TO      WK-PIN2-EOF
+               NOT  AT  END
+                  ADD     1           TO      WK-PIN2-CNT
+           END-READ
+           .
+       S030-EX.
+           EXIT.
+
       *    *** WRITE POT1 TITLE
        S100-10.
 
@@ -287,11 +360,14 @@
 
            MOVE    "Minnano-av " TO    POT1-REC (P:11)
            ADD     11          TO      P
+           MOVE    1           TO      P6
 
            PERFORM VARYING I1 FROM 1 BY 1
                    UNTIL PIN1-REC (I1:1) =  SPACE
                    MOVE    PIN1-REC (I1:1) TO  POT1-REC (P:1)
+                                               WK-TITLE5 (P6:1)
                    ADD     1           TO      P
+                                               P6
            END-PERFORM
 
            MOVE    ","         TO      POT1-REC (P:1)
@@ -371,7 +447,7 @@
                    PERFORM VARYING P1 FROM 1 BY 1
                            UNTIL PIN1-REC(P1:3) = " / "
                            ADD     1           TO      P5
-                           IF      P3          >       100
+                           IF      P5          >       100
                                    DISPLAY WK-PGM-NAME " WK-FURI OVER"
                                    STOP    RUN
                            END-IF
@@ -439,12 +515,13 @@
                            MOVE    WK-HENKAN   TO      WDE05-HENKAN
                            MOVE    WK-MODE     TO      WDE05-MODE
                            MOVE    100         TO      WDE05-BUF1-LEN
+                                                       WDE05-BUF2-LEN
                            MOVE    K1          TO      WDE05-BUF1-CNT
       *    *** ファイル名 ＵＴＦ８＝＞ＳＪＩＳに変換
                            CALL    "DECODE05"  USING WDE05-DECODE05-AREA
                                                      TBL01-ALT (K1)
                                                      WK-ALT2
-                           DISPLAY WK-PGM-NAME " ALT ダブリ１ " WK-ALT2
+      *                     DISPLAY WK-PGM-NAME " ALT ダブリ１ " WK-ALT2
                            MOVE    "Y"         TO      SW-DABURI
                            ADD     1            TO     WK-DABURI-CNT
                        END-IF
@@ -461,8 +538,8 @@
                    MOVE    TBL01-ALT      (K1) TO POT1-REC
                    ADD     TBL01-ALT-LEN  (K1) 1 GIVING P
 
-                   MOVE    " ,"        TO      POT1-REC (P:2)
-                   ADD     2           TO      P
+                   MOVE    ","         TO      POT1-REC (P:1)
+                   ADD     1           TO      P
 
                    MOVE    TBL01-HREF-LEN (K1) TO L
                    MOVE    TBL01-HREF     (K1) TO POT1-REC (P:L)
@@ -489,8 +566,8 @@
                    MOVE    TBL01-FURI     (K1) TO POT1-REC (P:L)
                    ADD     TBL01-FURI-LEN (K1) TO P
 
-                   MOVE    " ,"        TO      POT1-REC (P:2)
-                   ADD     2           TO      P
+                   MOVE    ","         TO      POT1-REC (P:1)
+                   ADD     1           TO      P
 
                    IF      SW-DABURI   =       "N"
                            WRITE   POT1-REC
@@ -562,8 +639,8 @@
                    MOVE    TBL01-ALT      (K1) TO POT1-REC
                    ADD     TBL01-ALT-LEN  (K1) 1 GIVING P
 
-                   MOVE    " ,"        TO      POT1-REC (P:2)
-                   ADD     2           TO      P
+                   MOVE    ","         TO      POT1-REC (P:1)
+                   ADD     1           TO      P
 
                    MOVE    TBL01-HREF-LEN (K1) TO L
                    MOVE    TBL01-HREF     (K1) TO POT1-REC (P:L)
@@ -590,8 +667,8 @@
                    MOVE    TBL01-FURI     (K1) TO POT1-REC (P:L)
                    ADD     TBL01-FURI-LEN (K1) TO P
 
-                   MOVE    " ,"        TO      POT1-REC (P:2)
-                   ADD     2           TO      P
+                   MOVE    ","         TO      POT1-REC (P:1)
+                   ADD     1           TO      P
 
                    IF      SW-DABURI   =       "N"
                        IF  KEY2-NDEBUT NOT =   SPACE
@@ -611,10 +688,61 @@
        S130-EX.
            EXIT.
 
+      *    *** PIN2 追加分　テーブルセット
+       S140-10.
+
+           MOVE    SPACE       TO      WK-HREF
+                                       WK-IMG
+                                       WK-ALT
+                                       WK-DEBUT
+                                       WK-FURI
+
+           MOVE    ZERO        TO      WK-HREF-LEN
+                                       WK-IMG-LEN
+                                       WK-ALT-LEN
+                                       WK-DEBUT-LEN
+                                       WK-FURI-LEN
+
+           UNSTRING PIN2-REC
+               DELIMITED BY ","
+               INTO
+                    WK-ALT   COUNT WK-ALT-LEN
+                    WK-HREF  COUNT WK-HREF-LEN
+                    WK-IMG   COUNT WK-IMG-LEN
+                    WK-DEBUT COUNT WK-DEBUT-LEN
+                    WK-FURI  COUNT WK-FURI-LEN
+
+           ADD     1           TO      K1
+           IF      K1          >       12000
+                   DISPLAY WK-PGM-NAME " TBL01 OVER K1= K1"
+                   STOP    RUN
+           END-IF
+
+           MOVE    WK-ALT      TO      TBL01-ALT      (K1)
+           MOVE    WK-ALT-LEN  TO      TBL01-ALT-LEN  (K1)
+
+           MOVE    WK-HREF     TO      TBL01-HREF     (K1)
+           MOVE    WK-HREF-LEN TO      TBL01-HREF-LEN (K1)
+
+           MOVE    WK-IMG      TO      TBL01-IMG      (K1)
+           MOVE    WK-IMG-LEN  TO      TBL01-IMG-LEN  (K1)
+
+           MOVE    WK-DEBUT    TO      TBL01-DEBUT     (K1)
+           MOVE    WK-DEBUT-LEN TO     TBL01-DEBUT-LEN (K1)
+
+           MOVE    WK-FURI     TO      TBL01-FURI     (K1)
+           MOVE    WK-FURI-LEN TO      TBL01-FURI-LEN (K1)
+
+           MOVE    K1          TO      K1-MAX
+           .
+       S140-EX.
+           EXIT.
+
       *    *** CLOSE
        S900-10.
 
            CLOSE   PIN1-F
+                   PIN2-F
                    POT1-F
 
            MOVE    "CLOSE "    TO      WDE05-ID
@@ -630,6 +758,9 @@
            MOVE    WK-PIN1-CNT TO      WK-PIN1-CNT-E
            DISPLAY WK-PGM-NAME " PIN1 件数 = " WK-PIN1-CNT-E
                    " (" WK-PIN1-F-NAME ")"
+           MOVE    WK-PIN2-CNT TO      WK-PIN2-CNT-E
+           DISPLAY WK-PGM-NAME " PIN2 件数 = " WK-PIN2-CNT-E
+                   " (" WK-PIN2-F-NAME ")"
            MOVE    WK-POT1-CNT TO      WK-POT1-CNT-E
            DISPLAY WK-PGM-NAME " POT1 件数 = " WK-POT1-CNT-E
                    " (" WK-POT1-F-NAME ")"

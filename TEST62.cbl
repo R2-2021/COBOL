@@ -350,6 +350,7 @@
 
       *    *** ァ-ヶ,カタカナえをあーんに変換して出力
                        WHEN ( WK-PIN1-ITEM4 (1:3) >= X"E382A1"
+      *    *** ヶ
                                               AND <= X"E383B6" )
                          AND  SW-SEARCH = "N"
       *    *** WRITE POT1
@@ -784,9 +785,6 @@
 
                    MOVE    WK-PIN1-ITEM4 (P2:3) TO   WK-HEX2
                    IF   ( WK-PIN1-ITEM4 (P2:3) >= X"E38380" 
-                          AND <= X"E3838F" )
-                     OR
-                        ( WK-PIN1-ITEM4 (P2:3) >= X"E38390"
                           AND <= X"E3839F" )
                        COMPUTE WK-HEX-SU = WK-HEX-SU - 480
                    ELSE
@@ -986,8 +984,7 @@
       *    *** ァ-ヶ,カタカナえをあーんに変換して出力
 
            MOVE    WK-PIN1-ITEM4 (1:3) TO   WK-HEX2
-           IF    ( WK-PIN1-ITEM4 (1:3) >= X"E38380" AND <= X"E3838F" )
-              OR ( WK-PIN1-ITEM4 (1:3) >= X"E38390" AND <= X"E3839F" )
+           IF    ( WK-PIN1-ITEM4 (1:3) >= X"E38380" AND <= X"E3839F" )
                    COMPUTE WK-HEX-SU = WK-HEX-SU - 480
            ELSE
                    COMPUTE WK-HEX-SU = WK-HEX-SU - 288

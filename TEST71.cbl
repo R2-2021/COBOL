@@ -218,17 +218,41 @@
                    CONTINUE
                WHEN 1
                    ACCEPT  WK-PIN1-F-NAME FROM ARGUMENT-VALUE
-               WHEN OTHER
+               WHEN 3
+                   ACCEPT  WK-PIN1-F-NAME FROM ARGUMENT-VALUE
+                   ACCEPT  WK-POS1 FROM ARGUMENT-VALUE
+                   ACCEPT  WK-LEN1 FROM ARGUMENT-VALUE
+               WHEN 5
+                   ACCEPT  WK-PIN1-F-NAME FROM ARGUMENT-VALUE
+                   ACCEPT  WK-POS1 FROM ARGUMENT-VALUE
+                   ACCEPT  WK-LEN1 FROM ARGUMENT-VALUE
+                   ACCEPT  WK-POS2 FROM ARGUMENT-VALUE
+                   ACCEPT  WK-LEN2 FROM ARGUMENT-VALUE
+               WHEN 7
+                   ACCEPT  WK-PIN1-F-NAME FROM ARGUMENT-VALUE
+                   ACCEPT  WK-POS1 FROM ARGUMENT-VALUE
+                   ACCEPT  WK-LEN1 FROM ARGUMENT-VALUE
+                   ACCEPT  WK-POS2 FROM ARGUMENT-VALUE
+                   ACCEPT  WK-LEN2 FROM ARGUMENT-VALUE
+                   ACCEPT  WK-POS3 FROM ARGUMENT-VALUE
+                   ACCEPT  WK-LEN3 FROM ARGUMENT-VALUE
+              WHEN OTHER
                    DISPLAY WK-PGM-NAME " WK-ARGUMENT-NUMBER ERROR="
                            WK-ARGUMENT-NUMBER
                    DISPLAY WK-PGM-NAME 
-                           " ARGUMENT-VALUE éwíËñ≥ÇµÇ©ÇPå¬éwíË"
+                           " ARGUMENT-VALUE éwíËñ≥ÇµÇ©ÇPÅAÇRÅAÇTÅAÇVå¬"
+                           "ÇÃÇ¢Ç∏ÇÍÇ©éwíË ÇRÇÕKEY1Ç‹Ç≈éwíË"
+                           " ÇTÇÕKEY2Ç‹Ç≈éwíË"
+                           " ÇVÇÕKEY3Ç‹Ç≈éwíË"
                            " TEST71 PIN1.SORT <=ó· SORTçœÉtÉ@ÉCÉãÇéwíË"
                    STOP    RUN
            END-EVALUATE
 
-           MOVE    "N"         TO      SW-YES
-           PERFORM UNTIL SW-YES =      "Y"
+           IF      WK-ARGUMENT-NUMBER >= 3
+                   CONTINUE
+           ELSE
+               MOVE    "N"         TO      SW-YES
+               PERFORM UNTIL SW-YES =      "Y"
 
                    DISPLAY " "
                    DISPLAY WK-PGM-NAME " KEY1 POS ì¸óÕ"
@@ -295,7 +319,8 @@
                            DISPLAY WK-PGM-NAME " OK ? Y/N"
                            ACCEPT  SW-YES
                    END-IF
-           END-PERFORM
+               END-PERFORM
+           END-IF
 
            OPEN    INPUT       PIN1-F
                    OUTPUT      POT1-F

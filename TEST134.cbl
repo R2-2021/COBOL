@@ -1,6 +1,13 @@
       *    *** MissAV用 TEST103.ＭｉｓｓＡＶ　ＸＸＸＸ.PIN1
       *    *** 同一ＩＤは無修正を先に出力
       *    *** 
+      *    *** 私は叡智を極める修行中の身であるため普段から複数の
+      *    *** 無料アダルトサイトで修行を重ねていますので、＜＝他からの流用
+      *    *** アクセスしやすいように、htmlを作っています。
+      *    *** このプログラムは、このような内容の為、
+      *    *** １８禁（１８歳未満使用不可）です。
+      *    *** 使用については、参照者のモラルに任せます。
+      *    *** 
 
       *    *** PYTHON　MissAV_赤名いと.py を実行
       *    *** import requests
@@ -24,21 +31,46 @@
       *    *** CTRL+A 全体選択後、CTRL+C コピーした内容で下記ファイル作成し、
       *    *** TEST10のインプット（PYTHON　未使用）にしても結果同じだった
       *    *** MissAV.白城リサ.html
+      *    *** ページ選択が出来る画面は、ページのソースを表示（右クリック）
+      *    *** 又はPythonでTEST10のインプットとする
       *    *** 
-
+      *    *** Python 又はページのソースを表示でhtml作成
       *    ***    |
       *    *** TEST10 PIN2　で1件目、MissAV.赤名いと.html を指定
       *    ***    |
       *    *** TEST134 MissAV.赤名いと.html
       *    ***    |
-      *    *** TEST104 A015
+      *    *** TEST104 A00015
       *    *** TEST103.PRM1 にA015ＭｉｓｓＡＶ　赤名いと を追加
+      *    ***    |
+      *    *** TEST53 032 02
+      *    ***    |
+      *    *** TEST54
+      *    ***    |
+      *    *** TEST53 32 05
+      *    ***    |
+      *    *** TEST54
+      *    *** 
+      *    *** 
+      *    *** 愛嬢機姦の検索結果等、
+      *    *** ページ表示が無い、検索画面はページのソースを表示で該当html
+      *    *** 記述無いので、該当サムネイル CTRL+A=>CTRL+C でGoogle
+      *    *** スプレッドシートに貼り付け、ダウンロード（html）したのち、
+      *    *** 解凍して、TEST10 入力後、TEST144 で処理し、以下同様
+      *    *** 
+      *    *** 
+      *    *** 
+      *    *** TEST10 PIN2　で1件目、MissAV.赤名いと.html を指定
+      *    ***    |
+      *    *** TEST144 MissAV.愛嬢機姦.html
+      *    ***    |
+      *    *** TEST104 K00002
+      *    *** TEST103.PRM1 にK002ＭｉｓｓＡＶ　愛嬢機姦 を追加
       *    ***    |
       *    *** TEST53 032 05 または
       *    *** TEST53 032 02
       *    ***    |
       *    *** TEST54
-      *    *** 
 
        IDENTIFICATION          DIVISION.
        PROGRAM-ID.             TEST134.
@@ -70,7 +102,7 @@
        FD  PIN1-F
            RECORD VARYING DEPENDING ON WK-PIN1-LEN.
        01  PIN1-REC.
-           03                  PIC  X(2000).
+           03                  PIC  X(20000).
 
        FD  POT1-F.
        01  POT1-REC.
@@ -136,6 +168,7 @@
              05  TBL01-HTTPS   PIC  X(100) VALUE SPACE.
              05  TBL01-HTTPS-LEN BINARY-LONG SYNC VALUE ZERO.
              05  TBL01-UNCEN   PIC  X(001) VALUE SPACE.
+             05  TBL01-SEQ     PIC  9(005) VALUE ZERO.
 
        PROCEDURE               DIVISION.
        M100-10.
@@ -223,7 +256,7 @@
                            WK-ARGUMENT-NUMBER
                    DISPLAY WK-PGM-NAME 
                            " ARGUMENT-VALUE 指定無しか１個指定"
-                           " TEST10 XXX.html <=例"
+                           " TEST134 MissA.XXXX.html <=例"
                    STOP    RUN
            END-EVALUATE
 
@@ -240,7 +273,7 @@
                                     WK-POT1-F-NAME (P1:1)
                    END-PERFORM
                    ADD     1           TO      P1
-                   IF      P1          >       64
+                   IF      P1          >       60
                            DISPLAY WK-PGM-NAME " WK-POT1-F-NAME"
                                    " OVER > 64"
                            STOP    RUN
@@ -261,7 +294,7 @@
                                     WK-POT1-F-NAME (P1:1)
                    END-PERFORM
                    ADD     1           TO      P1
-                   IF      P1          >       64
+                   IF      P1          >       60
                            DISPLAY WK-PGM-NAME " WK-POT1-F-NAME"
                                    " OVER > 64"
                            STOP    RUN
@@ -289,8 +322,8 @@
                    MOVE    HIGH-VALUE  TO      WK-PIN1-EOF
                NOT AT END
                    ADD     1           TO      WK-PIN1-CNT
-                   IF      WK-PIN1-LEN >=       2000
-                         DISPLAY WK-PGM-NAME " PIN1-F LEN OVER 2000 =< "
+                   IF      WK-PIN1-LEN >=       20000
+                        DISPLAY WK-PGM-NAME " PIN1-F LEN OVER 20000 =< "
                                   WK-PIN1-LEN
                            STOP    RUN
                    END-IF
@@ -301,7 +334,17 @@
 
       *    *** HTTPS 抽出
        S100-10.
+
            ADD     1           TO      K1
+
+           IF      K1          >       1000
+                   DISPLAY WK-PGM-NAME " TBL01 OVER > 1000"
+                   DISPLAY " WK-PIN1-CNT=" WK-PIN1-CNT
+                   DISPLAY " K1=" K1
+                   STOP    RUN
+           END-IF
+
+           MOVE    K1          TO      TBL01-SEQ   (K1)
            MOVE    SPACE       TO      TBL01-HTTPS (K1)
            MOVE    ZERO        TO      P2
 
@@ -344,6 +387,8 @@
                            END-IF
                            MOVE    PIN1-REC (L1:L2) TO 
                                    TBL01-TITLE (K1) (1:L2)
+                           INSPECT TBL01-TITLE (K1) (1:L2)
+                                   REPLACING ALL "," BY "."
                            MOVE    L2          TO   TBL01-TITLE-LEN (K1)
                            MOVE    WK-PIN1-LEN TO   L1
                    END-IF
@@ -367,22 +412,29 @@
 
                    MOVE    TBL01-TITLE-LEN (K1) TO L2
                    MOVE    TBL01-TITLE (K1) (1:L2) TO POT1-REC (P3:L2)
-
                    ADD     L2          TO      P3
-                   MOVE    ","         TO      POT1-REC (P3:1)
 
+                   MOVE    ","         TO      POT1-REC (P3:1)
                    ADD     1           TO      P3
+
                    MOVE    TBL01-HTTPS-LEN (K1) TO L2
                    MOVE    TBL01-HTTPS (K1) (1:L2) TO POT1-REC (P3:L2)
-
                    ADD     L2          TO      P3
-                   MOVE    ","         TO      POT1-REC (P3:1)
 
+                   MOVE    ","         TO      POT1-REC (P3:1)
                    ADD     1           TO      P3
+
                    MOVE    TBL01-UNCEN (K1) TO POT1-REC (P3:1)
-
                    ADD     1           TO      P3
+
                    MOVE    ","         TO      POT1-REC (P3:1)
+                   ADD     1           TO      P3
+
+                   MOVE    TBL01-SEQ (K1) TO   POT1-REC (P3:5)
+                   ADD     5           TO      P3
+
+                   MOVE    ","         TO      POT1-REC (P3:1)
+                   ADD     1           TO      P3
 
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT

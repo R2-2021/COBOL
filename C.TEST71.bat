@@ -1,0 +1,11 @@
+REM ＊＊＊　FILE ダブリカット　＊＊＊
+REM PIN1:ソート済データ
+REM POT1:キーダブリ　１件目データ
+REM POT2:キーダブリ　２件目以降データ
+REM POT3:キーダブリ　キーデータ(KEY1=1:100,KEY2=101:100,KEY3=201:100)
+REM パラメータ説明 1:PIN1ファイル名、
+REM 2:KEY1=POS,3:KEY1=LEN ,4:KEY2=POS,5:KEY2=LEN, 6:KEY3=POS,7:KEY3=LEN
+REM KEY1 のみの時、KEY2、KEY3 省略可
+
+TEST71 TEST71.PIN1.SORT 1 64 0 0 0 0
+
