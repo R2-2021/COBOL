@@ -30,12 +30,15 @@
        INPUT-OUTPUT            SECTION.
        FILE-CONTROL.
 
+      *    *** TEST104 用 PRM1
+       SELECT PRM1-F           ASSIGN   WK-PRM1-F-NAME
+           ORGANIZATION LINE   SEQUENTIAL.
+
       *    *** ｗｉｋｉデータ　ＵＴＦ８
        SELECT PIN1-F           ASSIGN   WK-PIN1-F-NAME
            ORGANIZATION LINE   SEQUENTIAL.
 
       *    *** X,instagram等 データ
-      *    *** 
        SELECT PIN2-F           ASSIGN   WK-PIN2-F-NAME
            ORGANIZATION LINE   SEQUENTIAL.
 
@@ -45,6 +48,13 @@
 
        DATA                    DIVISION.
        FILE                    SECTION.
+
+       FD  PRM1-F
+           LABEL RECORDS ARE STANDARD
+           RECORD VARYING DEPENDING ON WK-PRM1-LEN.
+       01  PRM1-REC.
+           03  PRM1-ID         PIC  X(006).
+           03  PRM1-NAME       PIC  X(094).
 
        FD  PIN1-F
            LABEL RECORDS ARE STANDARD
@@ -72,25 +82,31 @@
 
            03  WK-PIN2-F-NAME  PIC  X(032) VALUE "TEST54.PIN2".
       *     03  WK-POT1-F-NAME  PIC  X(032) VALUE "TEST54.POT1".
+           03  WK-PRM1-F-NAME  PIC  X(032) VALUE "TEST103.PRM1".
            03  WK-POT1-F-NAME.
-             05              PIC X(023) VALUE "C:\Users\koko\OneDrive\".
+             05              PIC X(023) VALUE "C:/Users/koko/OneDrive/".
              05                PIC X(012) VALUE "ドキュメント".
-             05                PIC X(013) VALUE "\HTML\YouTube".
+             05                PIC X(013) VALUE "/HTML/YouTube".
              05  WK-POT1-F-NAME22 PIC X(004) VALUE "汎用".
-             05                PIC X(006) VALUE "\index".
+             05                PIC X(006) VALUE "/index".
              05  WK-POT1-F-NAME21 PIC X(200) VALUE SPACE.
+           03  WK-POT1-F-NAME31 PIC X(200) VALUE SPACE.
 
+           03  WK-PRM1-EOF     PIC  X(001) VALUE LOW-VALUE.
            03  WK-PIN1-EOF     PIC  X(001) VALUE LOW-VALUE.
            03  WK-PIN2-EOF     PIC  X(001) VALUE LOW-VALUE.
 
+           03  WK-PRM1-LEN     BINARY-LONG SYNC VALUE ZERO.
            03  WK-PIN1-LEN     BINARY-LONG SYNC VALUE ZERO.
            03  WK-PIN2-LEN     BINARY-LONG SYNC VALUE ZERO.
 
+           03  WK-PRM1-CNT     BINARY-LONG SYNC VALUE ZERO.
            03  WK-PIN1-CNT     BINARY-LONG SYNC VALUE ZERO.
            03  WK-PIN1-CNT2    BINARY-LONG SYNC VALUE ZERO.
            03  WK-PIN2-CNT     BINARY-LONG SYNC VALUE ZERO.
            03  WK-POT1-CNT     BINARY-LONG SYNC VALUE ZERO.
 
+           03  WK-PRM1-CNT-E   PIC --,---,---,--9 VALUE ZERO.
            03  WK-PIN1-CNT2-E  PIC --,---,---,--9 VALUE ZERO.
            03  WK-PIN2-CNT-E   PIC --,---,---,--9 VALUE ZERO.
            03  WK-POT1-CNT-E   PIC --,---,---,--9 VALUE ZERO.
@@ -110,26 +126,53 @@
 
            03  WK-TITLE        PIC  X(1000) VALUE SPACE.
            03  WK-TITLE-X      PIC  X(1000) VALUE SPACE.
-           03  WK-TITLE-A      PIC  X(400) VALUE SPACE.
-           03  WK-TITLE-A1     PIC  X(400) VALUE SPACE.
-           03  WK-TITLE-A2     PIC  X(400) VALUE SPACE.
-           03  WK-TITLE-A3     PIC  X(400) VALUE SPACE.
-           03  WK-ITEM3        PIC  X(200) VALUE SPACE.
-           03  WK-ITEM4        PIC  X(200) VALUE SPACE.
-           03  WK-ITEM5        PIC  X(200) VALUE SPACE.
+           03  WK-TITLE-A      PIC  X(1000) VALUE SPACE.
+           03  WK-TITLE-A1     PIC  X(1000) VALUE SPACE.
+           03  WK-TITLE-A2     PIC  X(1000) VALUE SPACE.
+           03  WK-TITLE-A3     PIC  X(1000) VALUE SPACE.
+           03  WK-TITLE-A3-2     PIC  X(1000) VALUE SPACE.
+           03  WK-ITEM3        PIC  X(1000) VALUE SPACE.
+           03  WK-ITEM4        PIC  X(1000) VALUE SPACE.
+           03  WK-ITEM5        PIC  X(1000) VALUE SPACE.
+           03  WK-ITEM5-R      REDEFINES WK-ITEM5.
+             05  WK-ITEM5-9    PIC  9(005).
+             05                PIC  X(395).
+           03  WK-ITEM5-E.
+      *    *** 順位:
+             05                PIC  X(007) VALUE X"E9A086E4BD8D3A".
+             05  WK-ITEM5-E-9  PIC  ZZZZ9  VALUE ZERO.
+           03  WK-ITEM6        PIC  X(1000) VALUE SPACE.
+           03  WK-ITEM7        PIC  X(1000) VALUE SPACE.
+           03  WK-ITEM8        PIC  X(1000) VALUE SPACE.
+           03  WK-ITEM21       PIC  X(100) VALUE SPACE.
+           03  WK-ITEM22       PIC  X(100) VALUE SPACE.
+           03  WK-ITEM23       PIC  X(100) VALUE SPACE.
+           03  WK-ITEM24       PIC  X(100) VALUE SPACE.
+           03  WK-ITEM25       PIC  X(100) VALUE SPACE.
            03  WK-TITLE-LEN    BINARY-LONG SYNC VALUE ZERO.
            03  WK-TITLE2-LEN   BINARY-LONG SYNC VALUE ZERO.
            03  WK-TITLE2-LEN-MAX BINARY-LONG SYNC VALUE ZERO.
            03  WK-TITLE-A-LEN  BINARY-LONG SYNC VALUE ZERO.
            03  WK-TITLE-A1-LEN BINARY-LONG SYNC VALUE ZERO.
            03  WK-TITLE-A2-LEN BINARY-LONG SYNC VALUE ZERO.
+           03  WK-TITLE-A3-LEN BINARY-LONG SYNC VALUE ZERO.
+           03  WK-TITLE-A3-2-LEN BINARY-LONG SYNC VALUE ZERO.
            03  WK-ITEM3-LEN    BINARY-LONG SYNC VALUE ZERO.
            03  WK-ITEM4-LEN    BINARY-LONG SYNC VALUE ZERO.
            03  WK-ITEM5-LEN    BINARY-LONG SYNC VALUE ZERO.
+           03  WK-ITEM6-LEN    BINARY-LONG SYNC VALUE ZERO.
+           03  WK-ITEM7-LEN    BINARY-LONG SYNC VALUE ZERO.
+           03  WK-ITEM8-LEN    BINARY-LONG SYNC VALUE ZERO.
+           03  WK-ITEM21-LEN   BINARY-LONG SYNC VALUE ZERO.
+           03  WK-ITEM22-LEN   BINARY-LONG SYNC VALUE ZERO.
+           03  WK-ITEM23-LEN   BINARY-LONG SYNC VALUE ZERO.
+           03  WK-ITEM24-LEN   BINARY-LONG SYNC VALUE ZERO.
+           03  WK-ITEM25-LEN   BINARY-LONG SYNC VALUE ZERO.
            03  WK-LEFT-POS     PIC  9(004) VALUE ZERO.
            03  WK-SU           PIC  ZZZ,ZZZ,ZZ9 VALUE ZERO.
            03  WK-SITE-LEN     OCCURS 20
                                BINARY-LONG SYNC VALUE ZERO.
+           03  WK-KENSAKU2-LEN BINARY-LONG SYNC VALUE ZERO.
            03  WK-IDX          PIC  9(005) VALUE ZERO.
            03  WK-COUNT-1      BINARY-LONG SYNC VALUE ZERO.
            03  WK-COUNT-2      BINARY-LONG SYNC VALUE ZERO.
@@ -152,7 +195,7 @@
            03  WK-JYUNI.
              05                PIC  X(006) VALUE X"E9A086E4BD8D".
              05                PIC  X(003) VALUE " : ".
-             05  WK-JYUNI1     PIC  X(003) VALUE SPACE.
+             05  WK-JYUNI1     PIC  X(004) VALUE SPACE.
       *    *** 日本の女優一覧2000年代生まれ（誕生日順）
            03  WK-2000JYOYU. 
         05 PIC X(020) VALUE X"E697A5E69CACE381AEE5A5B3E584AAE4B880E8A6".
@@ -161,7 +204,10 @@
            03  WK-SHIROUTO.
         05 PIC X(020) VALUE X"202D20E7B4A0E4BABAE381A8E38381E383A3E383".
         05 PIC X(019) VALUE X"B3E3838DE383ABE381AEE3839AE383BCE382B8".
+           03  WK-URL          PIC  X(200) VALUE SPACE.
            03  WK-SITE-NAME    PIC  X(200) VALUE SPACE.
+           03  WK-URL-LEN      BINARY-LONG SYNC VALUE ZERO.
+           03  WK-SITE-NAME-LEN BINARY-LONG SYNC VALUE ZERO.
            03  WK-MODEL-CHANNELS.
       *    *** のモデル・チャンネルのページ 
              05  PIC  X(020) VALUE
@@ -182,17 +228,63 @@
                  X"E383BCE383ABE383BBE382A2E3838BE383A1".
 
            03  WK-META1.
-             05                PIC  X(020) VALUE '<meta http-equiv="Ca'.
-             05                PIC  X(020) VALUE 'che-Control" content'.
-             05                PIC  X(020) VALUE '="no-cache, no-store'.
-             05                PIC  X(019) VALUE ', must-revalidate">'.
+             05                PIC  X(020) VALUE "<meta http-equiv='Ca".
+             05                PIC  X(020) VALUE "che-Control' content".
+             05                PIC  X(020) VALUE "='no-cache, no-store".
+             05                PIC  X(019) VALUE ", must-revalidate'>".
            03  WK-META2.
-             05                PIC  X(020) VALUE '<meta http-equiv="Pr'.
-             05                PIC  X(020) VALUE 'agma" content="no-ca'.
-             05                PIC  X(005) VALUE 'che">'.
+             05                PIC  X(020) VALUE "<meta http-equiv='Pr".
+             05                PIC  X(020) VALUE "agma' content='no-ca".
+             05                PIC  X(005) VALUE "che'>".
            03  WK-META3.
-             05                PIC  X(020) VALUE '<meta http-equiv="Ex'.
-             05                PIC  X(019) VALUE 'pires" content="0">'.
+             05                PIC  X(020) VALUE "<meta http-equiv='Ex".
+             05                PIC  X(019) VALUE "pires' content='0'>".
+
+           03  WK-META4.
+             05                PIC  X(040) VALUE
+                 "<meta name='viewport' content='width=dev".
+             05                PIC  X(030) VALUE 
+                 "ice-width, initial-scale=1.0'>".
+
+           03  WK-ARGUMENT-NUMBER BINARY-LONG SYNC VALUE ZERO.
+           03  WK-ACCEPT
+             05  WK-ACCEPT1    PIC  X(001) VALUE SPACE.
+           03  WK-ACCEPT2      PIC  X(003) VALUE SPACE.
+           03  WK-ENDHTML1.
+             05                PIC  X(035) VALUE
+                 "</tr></table><a href='#top'>TOP</a>".
+           03  WK-ENDHTML2.
+             05                PIC  X(008) VALUE
+                 "<script>".
+           03  WK-ENDHTML3.
+             05                PIC  X(005) VALUE
+                 "  // ".
+             05                PIC  X(027) VALUE
+      *    *** ページ内のすべての
+        X"E3839AE383BCE382B8E58685E381AEE38199E381B9E381A6E381AE".
+      *    *** imgタグを取得して
+             05                PIC  X(024) VALUE
+                 X"696D67E382BFE382B0E38292E58F96E5BE97E38197E381A6".
+      *    *** ドメインを書き換える
+             05                PIC  X(030) VALUE
+        X"E38389E383A1E382A4E383B3E38292E69BB8E3818DE68F9BE38188E3828B".
+           03  WK-ENDHTML4.
+             05                PIC  X(051) VALUE
+                 "  document.querySelectorAll('img').forEach(img => {".
+           03  WK-ENDHTML5.
+             05                PIC  X(005) VALUE SPACE.
+             05                PIC  X(063) VALUE
+       "img.src = img.src.replace('://fourhoi.com', '://d.surrit.com');"
+           .
+           03  WK-ENDHTML6.
+             05                PIC  X(005) VALUE
+                 "  });".
+           03  WK-ENDHTML7.
+             05                PIC  X(009) VALUE
+                 "</script>".
+           03  WK-ENDHTML8.
+             05                PIC  X(014) VALUE
+                 "</body></html>".
 
       *    *** 初期値 MODE=AA   (ANK=>ANK)
            03  WK-MODE         PIC  X(002) VALUE "AA".
@@ -232,11 +324,19 @@
 
        01  INDEX-AREA.
            03  I               BINARY-LONG SYNC VALUE ZERO.
+           03  I2              BINARY-LONG SYNC VALUE ZERO.
+           03  I3              BINARY-LONG SYNC VALUE ZERO.
+           03  I4              BINARY-LONG SYNC VALUE ZERO.
+           03  I4-MAX          BINARY-LONG SYNC VALUE ZERO.
            03  J               BINARY-LONG SYNC VALUE ZERO.
            03  J2              BINARY-LONG SYNC VALUE ZERO.
            03  K               BINARY-LONG SYNC VALUE ZERO.
            03  K2              BINARY-LONG SYNC VALUE ZERO.
            03  L               BINARY-LONG SYNC VALUE ZERO.
+           03  L2              BINARY-LONG SYNC VALUE ZERO.
+           03  L3              BINARY-LONG SYNC VALUE ZERO.
+           03  L4              BINARY-LONG SYNC VALUE ZERO.
+           03  L5              BINARY-LONG SYNC VALUE ZERO.
            03  M               BINARY-LONG SYNC VALUE ZERO.
            03  N               BINARY-LONG SYNC VALUE ZERO.
            03  N2              BINARY-LONG SYNC VALUE ZERO.
@@ -253,24 +353,33 @@
            03  SW-DO           PIC  X(001) VALUE "N".
            03  SW-WO           PIC  X(001) VALUE "N".
            03  SW-IDOLZUKAN    PIC  X(001) VALUE "N".
-           03  SW-YOUTUBE      PIC  X(001) VALUE "N".
+           03  SW-YOUTUBE.
+             05  SW-YOUTUBE1   PIC  X(001) VALUE "N".
+             05  SW-YOUTUBE2   PIC  X(001) VALUE "N".
            03  SW-FIRST        PIC  X(001) VALUE "Y".
            03  SW-MISSAV       PIC  X(001) VALUE "N".
            03  SW-MISSAV2      PIC  X(001) VALUE "N".
            03  SW-XVI          PIC  X(001) VALUE "N".
            03  SW-DMM          PIC  X(001) VALUE "N".
+           03  SW-JYOYU-A      PIC  X(001) VALUE "N".
 
-       01  TBL-AREA.
+       01  TBL-AREA1.
            03  TBL01-AREA      OCCURS 15000
                                ASCENDING KEY IS TBL01-TITLE2
                                INDEXED BY TBL01-IDX.
-             05  TBL01-TITLE2  PIC  X(200) VALUE HIGH-VALUE.
+             05  TBL01-TITLE2  PIC  X(1000) VALUE HIGH-VALUE.
       *       05  TBL01-TITLE2-LEN BINARY-LONG SYNC VALUE ZERO.
              05  TBL01-IMG     PIC  X(200) VALUE HIGH-VALUE.
              05  TBL01-IMG-LEN BINARY-LONG SYNC VALUE ZERO.
       *    *** PIN2 X,instagram
              05  TBL01-SITE    OCCURS 20
                                PIC  X(400) VALUE SPACE.
+             05  TBL01-SITE-LEN OCCURS 20
+                               BINARY-LONG SYNC VALUE ZERO.
+       01  TBL-AREA2.
+           03  TBL02-AREA      OCCURS 1000.
+             05  TBL02-ID      PIC  X(006) VALUE HIGH-VALUE.
+             05  TBL02-NAME    PIC  X(094) VALUE HIGH-VALUE.
 
        PROCEDURE               DIVISION.
        M100-10.
@@ -280,6 +389,21 @@
 
       *    *** READ PIN1
            PERFORM S020-10     THRU    S020-EX
+
+      *    *** READ PRM1
+           PERFORM S080-10     THRU    S080-EX
+
+           PERFORM UNTIL WK-PRM1-EOF = HIGH-VALUE
+                   IF      WK-PRM1-LEN =       ZERO
+                        OR PRM1-REC (1:1) =    SPACE
+                           CONTINUE
+                   ELSE
+      *    *** PRM1 TBL02 SET
+                         PERFORM S082-10     THRU    S082-EX
+                   END-IF
+      *    *** READ PRM1
+                   PERFORM S080-10     THRU    S080-EX
+           END-PERFORM
 
       *    *** コード変換 UTF8=>SJIS
            PERFORM S040-10     THRU    S040-EX
@@ -383,7 +507,11 @@
                            CONTINUE
                        WHEN OTHER
       *    *** <td> データ出力
-                           IF      WK-TITLE    NOT =  SPACE
+                           IF      WK-TITLE     =      SPACE
+                               OR( WK-ACCEPT2   =      "N05"
+                              AND WK-TITLE (WK-TITLE-LEN - 2:3) = " 05")
+                                   CONTINUE
+                           ELSE
                                    PERFORM S100-10     THRU    S100-EX
                            END-IF
                    END-EVALUATE
@@ -411,6 +539,7 @@
 
            OPEN    INPUT       PIN1-F
                                PIN2-F
+                               PRM1-F
 
            MOVE    "O"         TO      WFD-ID
            CALL    "FILEDUMP"  USING   WFD-FILEDUMP-AREA
@@ -426,6 +555,66 @@
 
            SET     TBL01-IDX   TO      1
 
+           ACCEPT  WK-ARGUMENT-NUMBER FROM ARGUMENT-NUMBER
+
+           EVALUATE WK-ARGUMENT-NUMBER
+               WHEN ZERO
+                   CONTINUE
+
+               WHEN 1
+                   ACCEPT  WK-ACCEPT FROM ARGUMENT-VALUE
+
+               WHEN 2
+                   ACCEPT  WK-ACCEPT  FROM ARGUMENT-VALUE
+                   ACCEPT  WK-ACCEPT2 FROM ARGUMENT-VALUE
+
+               WHEN OTHER
+                   DISPLAY WK-PGM-NAME " WK-ARGUMENT-NUMBER ERROR="
+                           WK-ARGUMENT-NUMBER
+                   DISPLAY WK-PGM-NAME 
+                           " 指定無しか、１個か２個まで指定可"
+                   DISPLAY WK-PGM-NAME 
+                           " TEST54 S <=例 スマホ用にimg編集"
+                   DISPLAY WK-PGM-NAME 
+                           " TEST54 S N05 <=例 スマホ用にimg編集"
+                           " 05の表示削除"
+                   STOP    RUN
+           END-EVALUATE
+
+      *    *** MISSAV 用 スマホ、タブレット用にimg指定 image/XXX.jpg にする
+           IF      WK-ARGUMENT-NUMBER =   ZERO
+                   CONTINUE
+           ELSE
+                   IF      WK-ACCEPT1  =       "S"
+                           DISPLAY WK-PGM-NAME 
+                                   " MISSAV 用 スマホ用index 作成"
+                                   " >TEST54 S WK-ACCEPT1=" WK-ACCEPT1
+                       IF  WK-ARGUMENT-NUMBER =   2
+                           IF      WK-ACCEPT2  =       "N05"
+                               DISPLAY WK-PGM-NAME 
+                                   " >TEST54 S N05"
+                                   " WK-ACCEPT1=" WK-ACCEPT1
+                                   " WK-ACCEPT2=" WK-ACCEPT2
+                           ELSE
+                               DISPLAY WK-PGM-NAME 
+                                   " MISSAV 用 スマホ用index 作成"
+                                   " 第２ARGUMENT-VALUEはN05のみ指定可"
+                                   " 05のタイトルを削除して出力"
+                                   " WK-ACCEPT2=" WK-ACCEPT2
+                               STOP    RUN
+                           END-IF
+                       ELSE
+                           CONTINUE
+                   ELSE
+                           DISPLAY WK-PGM-NAME 
+                                   "  MISSAV 用 スマホ用index 作成"
+                                   " >TEST54 S WK-ACCEPT1=" WK-ACCEPT1
+                                   " 第１ARGUMENT-VALUEはSのみ指定可"
+                                   " スマホ用html作成"
+                          STOP    RUN
+                   END-IF
+           END-IF
+
       *****     CALL "COBDUMP" USING  WK-DATA
            .
        S010-EX.
@@ -434,29 +623,39 @@
       *    *** OPEN 2
        S012-10.
 
-      *    *** XVI , DMM
-           IF      WK-FILE     =       "021" OR "022"
+           EVALUATE TRUE
+      *    *** XVI
+               WHEN WK-FILE = "021"
       *    *** 世界の女優一覧
-                                    OR "018"
+                           OR "018"
       *    *** XVI2
-                                    OR "025"
-      *    *** DMM 検索 渚みつき
-                                    OR "029"
+                           OR "025"
       *    *** XVIS
-                                    OR "030"
+                           OR "030"
+                   MOVE    "ＡＩ" TO  WK-POT1-F-NAME22
+
+      *    *** DMM
+               WHEN WK-FILE = "022"
+      *    *** DMM 検索 渚みつき
+                           OR "029"
       *    *** 34=DMM 動画サムネイル拡大
                                     OR "034"
-      *    *** 62=ＭｉｓｓＡＶ 動画サムネイル拡大
-                                    OR "062"
-      *    *** 50=MissAV
-                                    OR "050"
-      *    *** 65 みんなのAV.com 検索結果 画像拡大
-                                    OR "065"
-      *    *** ＡＸ：ＳＪＩＳ
-                   MOVE    "ＡＸ" TO  WK-POT1-F-NAME22
-           END-IF
+                   MOVE    "ＡＤ" TO  WK-POT1-F-NAME22
 
-           DISPLAY "OPEN POT1=" WK-POT1-F-NAME
+      *    *** 50=MissAV
+               WHEN WK-FILE = "050"
+      *    *** 62=ＭｉｓｓＡＶ 動画サムネイル拡大
+                           OR "062"
+      *    *** 66 MissAV 女優リスト ランク順
+                                    OR "066"
+                   MOVE    "ＡＸ" TO  WK-POT1-F-NAME22
+
+      *    *** 65 みんなのAV.com 検索結果 画像拡大
+               WHEN WK-FILE = "065"
+                   MOVE    "ＡＭ" TO  WK-POT1-F-NAME22
+           END-EVALUATE
+
+           DISPLAY WK-PGM-NAME " OPEN POT1=" WK-POT1-F-NAME
 
            OPEN    OUTPUT      POT1-F
            .
@@ -473,9 +672,9 @@
                    IF      PIN1-REC (1:1) = "%" OR "#" OR "$"
                            CONTINUE
                    ELSE
-                           MOVE    ",,,,,"     TO
-                                   PIN1-REC (WK-PIN1-LEN + 1:5)
-                           ADD     5           TO      WK-PIN1-LEN
+                           MOVE    ",,,,,,,,"     TO
+                                   PIN1-REC (WK-PIN1-LEN + 1:8)
+                           ADD     8           TO      WK-PIN1-LEN
                    END-IF
 
                    IF      SW-FIRST    =       "Y"
@@ -489,12 +688,18 @@
                                                WK-ITEM3
                                                WK-ITEM4
                                                WK-ITEM5
+                                               WK-ITEM6
+                                               WK-ITEM7
+                                               WK-ITEM8
 
                    MOVE    ZERO        TO      WK-TITLE-LEN
                                                WK-TITLE-A-LEN
                                                WK-ITEM3-LEN
                                                WK-ITEM4-LEN
                                                WK-ITEM5-LEN
+                                               WK-ITEM6-LEN
+                                               WK-ITEM7-LEN
+                                               WK-ITEM8-LEN
 
                    UNSTRING PIN1-REC
                            DELIMITED BY ","
@@ -504,6 +709,16 @@
                            WK-ITEM3    COUNT WK-ITEM3-LEN
                            WK-ITEM4    COUNT WK-ITEM4-LEN
                            WK-ITEM5    COUNT WK-ITEM5-LEN
+                           WK-ITEM6    COUNT WK-ITEM6-LEN
+                           WK-ITEM7    COUNT WK-ITEM7-LEN
+                           WK-ITEM8    COUNT WK-ITEM8-LEN
+
+                   IF      WK-FILE     =       "001"
+                       IF      WK-ITEM3-LEN >     500
+      *    *** 500 を超える部分カッJ2
+                               MOVE    500       TO      WK-ITEM3-LEN
+                       END-IF
+                   END-IF
 
                    IF      WK-TITLE-LEN >     1000
                        IF      PIN1-REC (1:1) = "%" OR "#" OR "$"
@@ -517,7 +732,7 @@
                        END-IF
                    END-IF
 
-                   IF      WK-TITLE-A-LEN >     400
+                   IF      WK-TITLE-A-LEN >     1000
                        IF      PIN1-REC (1:1) = "%" OR "#" OR "$"
                            CONTINUE
                        ELSE
@@ -529,7 +744,7 @@
                        END-IF
                    END-IF
 
-                   IF      WK-ITEM3-LEN >     200
+                   IF      WK-ITEM3-LEN >     500
                        IF      PIN1-REC (1:1) = "%" OR "#" OR "$"
                            CONTINUE
                        ELSE
@@ -541,7 +756,7 @@
                        END-IF
                    END-IF
 
-                   IF      WK-ITEM4-LEN >     200
+                   IF      WK-ITEM4-LEN >     500
                        IF      PIN1-REC (1:1) = "%" OR "#" OR "$"
                            CONTINUE
                        ELSE
@@ -553,7 +768,7 @@
                        END-IF
                    END-IF
 
-                   IF      WK-ITEM5-LEN >     200
+                   IF      WK-ITEM5-LEN >     500
                        IF      PIN1-REC (1:1) = "%" OR "#" OR "$"
                            CONTINUE
                        ELSE
@@ -565,16 +780,56 @@
                        END-IF
                    END-IF
 
+                   IF      WK-ITEM6-LEN >     300
+                       IF      PIN1-REC (1:1) = "%" OR "#" OR "$"
+                           CONTINUE
+                       ELSE
+                           DISPLAY WK-PGM-NAME
+                           " PIN1 WK-ITEM6 レングスオーバー" 
+                           " WK-PIN1-CNT=" WK-PIN1-CNT
+                           " WK-ITEM6-LEN=" WK-ITEM6-LEN
+                           STOP    RUN
+                       END-IF
+                   END-IF
+
+                   IF      WK-ITEM7-LEN >     300
+                       IF      PIN1-REC (1:1) = "%" OR "#" OR "$"
+                           CONTINUE
+                       ELSE
+                           DISPLAY WK-PGM-NAME
+                           " PIN1 WK-ITEM7 レングスオーバー" 
+                           " WK-PIN1-CNT=" WK-PIN1-CNT
+                           " WK-ITEM7-LEN=" WK-ITEM7-LEN
+                           STOP    RUN
+                       END-IF
+                   END-IF
+
+                   IF      WK-ITEM8-LEN >     300
+                       IF      PIN1-REC (1:1) = "%" OR "#" OR "$"
+                           CONTINUE
+                       ELSE
+                           DISPLAY WK-PGM-NAME
+                           " PIN1 WK-ITEM8 レングスオーバー" 
+                           " WK-PIN1-CNT=" WK-PIN1-CNT
+                           " WK-ITEM8-LEN=" WK-ITEM8-LEN
+                           STOP    RUN
+                       END-IF
+                   END-IF
+
       *    *** 後ろスペースカット
                    IF      WK-TITLE (WK-TITLE-LEN:1) = SPACE
+                       AND WK-TITLE-LEN > 1
                            ADD     -1          TO      WK-TITLE-LEN
                        IF      WK-TITLE (WK-TITLE-LEN:1) = SPACE
-                           ADD     -1          TO      WK-TITLE-LEN
+                           AND WK-TITLE-LEN > 1
+                             ADD     -1          TO      WK-TITLE-LEN
                        END-IF
                    END-IF
                    IF      WK-TITLE-A (WK-TITLE-A-LEN:1) = SPACE
+                       AND WK-TITLE-A-LEN > 1
                            ADD     -1          TO      WK-TITLE-A-LEN
                        IF      WK-TITLE-A (WK-TITLE-A-LEN:1) = SPACE
+                           AND WK-TITLE-A-LEN > 1
                            ADD     -1          TO      WK-TITLE-A-LEN
                        END-IF
                    END-IF
@@ -604,6 +859,8 @@
                                OR  "021" OR "022"
       *    *** MissAV
                                OR  "050"
+      *    *** 20=クラッシク作曲家
+                               OR  "020"
       *    *** 23=お菓子系．ｃｏｍ
                                OR  "023"
       *    *** Qosmio
@@ -663,10 +920,50 @@
                                 OR "063"
       *    *** 65 みんなのAV.com 検索結果 画像拡大
                                 OR "065"
+      *    *** 66 MissAV 女優リスト ランク順
+                                OR "066"
+      *    *** 67 美韓、韓国女優
+                                OR "067"
                                )
                                MOVE    "Y"         TO      SW-IDOLZUKAN
                            END-IF
-                           
+
+                           IF      WK-ACCEPT1 = "S"
+                               IF      WK-FILE   =    "050" OR "062"
+                                   CONTINUE
+                               ELSE
+                                   DISPLAY WK-PGM-NAME
+                                           " ACCEPT 指定エラー"
+                                           " 050,062(032) のみ指定可"
+                               END-IF
+                           END-IF
+      *    *** 50=MissAV
+      *    *** 62=ＭｉｓｓＡＶ 動画サムネイル拡大
+                   END-IF
+
+                   IF      WK-ACCEPT1 = "S"
+      *                 IF      WK-FILE   =    "050" OR "062"
+                       IF      WK-FILE   =    "050"
+                           IF  WK-TITLE-A (1:8) = "file:///"
+
+                               MOVE WK-TITLE-A (70:) TO WK-TITLE-A3
+                               MOVE WK-TITLE-A3 TO WK-TITLE-A
+                               COMPUTE WK-TITLE-A-LEN
+                                     = WK-TITLE-A-LEN - 69
+                               IF    WK-TITLE-A (6:10) = "Minnano-av"
+      *    *** 女優リスト 動画ランク順
+                                OR ( WK-TITLE-A (27:16) =
+                                X"E5A5B3E584AAE383AAE382B9E3838820"
+                                 AND WK-TITLE-A (43:18) =
+                               X"E58B95E794BBE383A9E383B3E382AFE9A086" )
+                                OR   WK-TITLE-A (01:12) = "indexMissAV_"
+                                     CONTINUE
+                                ELSE
+      *    *** TBL02 SEARCH 1
+                                    PERFORM S022-10     THRU    S022-EX
+                                END-IF
+                           END-IF
+                       END-IF
                    END-IF
 
                    IF      PIN1-REC (1:1) =      "#"
@@ -689,14 +986,97 @@
       *    *** MissAV　女優名あ
       *                    AND  PIN1-REC (10:21) = 
       *                  X"4D6973734156E38080E5A5B3E584AAE5908DE38182" )
-                        OR    ( WK-FILE     =       "050"
+      *                  OR    ( WK-FILE     =       "050"
       *    *** MissAV　単体・巨乳　あ
-                          AND  PIN1-REC (10:30) = 
-       X"4D6973734156E38080E58D98E4BD93E383BBE5B7A8E4B9B3E38080E38182" )
+      *                    AND  PIN1-REC (10:30) = 
+      * X"4D6973734156E38080E58D98E4BD93E383BBE5B7A8E4B9B3E38080E38182" )
                                                            )
                          AND ( SW-FIRST    =       "N" )
                                MOVE    "06"        TO      WK-WIDTH
                        END-IF
+
+                       IF      WK-FILE     =       "050"
+      *    *** 50=MissAV
+                         AND   SW-FIRST    =       "N"
+
+                           EVALUATE TRUE
+                               WHEN PIN1-REC (10:27) = 
+      *    *** MissAV　女優　拡大　
+       X"4D6973734156E38080E5A5B3E584AAE38080E68BA1E5A4A7E38080"
+      *    *** あ
+                               AND PIN1-REC (37:3) >= X"E38182"
+      *    *** わ
+                               AND PIN1-REC (37:3) <= X"E3828F"
+                                   MOVE    "06"        TO      WK-WIDTH
+                               WHEN PIN1-REC (10:27) = 
+      *    *** MissAV　頁無　拡大　
+       X"4D6973734156E38080E9A081E784A1E38080E68BA1E5A4A7E38080"
+      *    *** あ
+                               AND PIN1-REC (37:3) >= X"E38182"
+      *    *** わ
+                               AND PIN1-REC (37:3) <= X"E3828F"
+                                   MOVE    "06"        TO      WK-WIDTH
+                               WHEN PIN1-REC (10:18) = 
+      *    *** MissAV　頁無　拡大　その他
+       X"4D6973734156E38080E9A081E784A1E38080"
+                                AND PIN1-REC (28:18) = 
+       X"E68BA1E5A4A7E38080E3819DE381AEE4BB96"
+                                   MOVE    "06"        TO      WK-WIDTH
+                               WHEN PIN1-REC (10:27) = 
+      *    *** MissAV　単体・巨乳　
+       X"4D6973734156E38080E58D98E4BD93E383BBE5B7A8E4B9B3E38080" 
+      *    *** あ
+                               AND PIN1-REC (37:3) >= X"E38182"
+      *    *** わ
+                               AND PIN1-REC (37:3) <= X"E3828F"
+                                   MOVE    "06"        TO      WK-WIDTH
+                               WHEN PIN1-REC (10:21) = 
+      *    *** MissAV　女優名あ
+       X"4D6973734156E38080E5A5B3E584AAE5908DE38182"
+                                  MOVE    "06"        TO      WK-WIDTH
+                                  MOVE    "Y"         TO     SW-JYOYU-A
+                               WHEN PIN1-REC (10:24) = 
+      *    *** MissAV　男優　拡大
+       X"4D6973734156E38080E794B7E584AAE38080E68BA1E5A4A7"
+                                   MOVE    "08"        TO      WK-WIDTH
+                               WHEN PIN1-REC (10:18) = 
+      *    *** MissAV　女優名
+       X"4D6973734156E38080E5A5B3E584AAE5908D"
+                                   MOVE    "06"        TO      WK-WIDTH
+                               WHEN PIN1-REC (10:21) = 
+      *    *** MissAV　元ＡＫＢ
+       X"4D6973734156E38080E58583EFBCA1EFBCABEFBCA2"
+                                   MOVE    "06"        TO      WK-WIDTH
+                               WHEN PIN1-REC (10:27) = 
+      *    *** MissAV　男優名あーを
+       X"4D6973734156E38080E794B7E584AAE5908DE38182E383BCE38292"
+                                   MOVE    "08"        TO      WK-WIDTH
+                               WHEN PIN1-REC (10:15) = 
+      *    *** TEST74 で強制追加
+      *    *** お気に入り
+       X"E3818AE6B097E381ABE585A5E3828A"
+                                   MOVE    "02"        TO      WK-WIDTH
+                               WHEN WK-PIN1-LEN = 12
+      *    *** あ
+                               AND PIN1-REC (10:3) >= X"E38182"
+      *    *** わ
+                               AND PIN1-REC (10:3) <= X"E3828F"
+                               AND SW-JYOYU-A = "Y"
+                                       MOVE    "06"    TO      WK-WIDTH
+                               WHEN OTHER
+                                   IF      SW-JYOYU-A  =       "N"
+                                       MOVE    "10"    TO      WK-WIDTH
+      *                                 MOVE    "08"    TO      WK-WIDTH
+      *                                 MOVE    "02"    TO      WK-WIDTH
+                                   ELSE
+      *    *** ビデオのサムネイル大きさ、ここを変更する
+      *                                 MOVE    "01"    TO      WK-WIDTH
+      *                                 MOVE    "06"    TO      WK-WIDTH
+                                       MOVE    "04"    TO      WK-WIDTH
+                                   END-IF
+                           END-EVALUATE
+                       END-IF
+
       *    *** シングル
                        IF PIN1-REC (9:12) = X"E382B7E383B3E382B0E383AB" 
 
@@ -781,6 +1161,52 @@
        S020-EX.
            EXIT.
 
+      *    *** TBL02 SEARCH 1
+       S022-10.
+
+          MOVE    "N"         TO      SW-SEARCH
+           PERFORM VARYING I4 FROM 1 BY 1
+                   UNTIL I4 > I4-MAX
+                      OR SW-SEARCH = "Y"
+      *    *** WK-TITLE-A = indexＭｉｓｓＡＶ　あいださくら 02.html  ,
+      *    *** " 02.html  " を取って比較する
+      *    *** -TITLE-A の後ろのスペースカットしているので、-8にする
+      *    *** INDEX=5+ 02.html=8=
+
+      *    *** WK-TITLE-A にA0等あったら、優先してセットする
+                   IF    ( WK-TITLE-A (WK-TITLE-A-LEN - 10:2) 
+                                     = " A" OR " G" OR " K" OR " L"
+                                    OR " M" OR " S" OR " T" OR " Y" )
+                     AND ( WK-TITLE-A (WK-TITLE-A-LEN - 7:3)
+                                     = " 02" OR " 05")
+                           COMPUTE L5 = WK-TITLE-A-LEN - 16
+                           MOVE    "Y"         TO      SW-SEARCH
+      *    *** Ｍ(UTF8)漢字の所にセットするため、
+                           MOVE    "index"    TO     WK-TITLE-A (1:5)
+                           MOVE    WK-TITLE-A (WK-TITLE-A-LEN - 9:1) TO 
+                                   WK-TITLE-A (6:1)
+                           MOVE    WK-TITLE-A (WK-TITLE-A-LEN - 8:1) TO 
+                                   WK-TITLE-A (7:1)
+                           MOVE    "M"        TO     WK-TITLE-A (8:1)
+                   ELSE
+      *    *** その他はテーブルにあったら、セットする
+                           COMPUTE L5 = WK-TITLE-A-LEN - 13
+                           IF  TBL02-NAME (I4) (1:L5)= WK-TITLE-A (6:L5)
+                               MOVE    "Y"         TO      SW-SEARCH
+      *    *** Ｍ(UTF8)漢字の所にセットするため、
+                               MOVE    "index"    TO   WK-TITLE-A (1:5)
+                               MOVE    TBL02-ID (I4) (1:1) TO 
+                                       WK-TITLE-A (6:1)
+                               MOVE    TBL02-ID (I4) (4:1) TO 
+                                       WK-TITLE-A (7:1)
+                               MOVE    "M"        TO    WK-TITLE-A (8:1)
+                           END-IF
+                   END-IF
+           END-PERFORM
+           .
+       S022-EX.
+           EXIT.
+
       *    *** READ PIN2
        S030-10.
 
@@ -826,6 +1252,86 @@
                            WK-SITE (018) COUNT WK-SITE-LEN (018)
                            WK-SITE (019) COUNT WK-SITE-LEN (019)
                            WK-SITE (020) COUNT WK-SITE-LEN (020)
+
+      *    *** スマホ対応
+                   IF      WK-ACCEPT1  =       "S"
+                       PERFORM VARYING I2 FROM 1 BY 1
+                               UNTIL I2 > 20
+      *    *** file:///C:/Users/koko/OneDrive/ドキュメント/html/YouTubeＡＸ/indexＭｉｓｓＡＶ　八掛うみ 02.html !八掛うみ 02
+      *    *** =>
+      *    ***  indexA0ｉｓｓＡＶ　八掛うみ 02.html !八掛うみ 02
+
+                           EVALUATE TRUE
+                             WHEN WK-SITE (I2) (1:8) = "file:///"
+                                 MOVE SPACE TO WK-TITLE-A3
+                                 MOVE ZERO  TO WK-TITLE-A3-LEN
+                                 MOVE SPACE TO WK-TITLE-A3-2
+                                 MOVE ZERO  TO WK-TITLE-A3-2-LEN
+                                 UNSTRING WK-SITE (I2) (70:)
+                                   DELIMITED BY " !" OR "  "
+                                   INTO
+                                     WK-TITLE-A3 COUNT WK-TITLE-A3-LEN
+                                     WK-TITLE-A3-2 
+                                               COUNT WK-TITLE-A3-2-LEN
+                                 END-UNSTRING
+      *    *** TBL02 SEARCH 2
+                                 PERFORM S034-10     THRU    S034-EX
+
+                                 MOVE WK-TITLE-A3-LEN TO L
+                                 MOVE 1 TO P
+                                 MOVE WK-TITLE-A3 (1:L) TO
+                                      WK-SITE (I2) (P:)
+                                 ADD  L TO P
+
+                                 MOVE " !" TO WK-SITE (I2) (P:2)
+                                 ADD  2 TO P
+
+                                 MOVE WK-TITLE-A3-2-LEN TO L
+                                 MOVE WK-TITLE-A3-2 (1:L) TO
+                                      WK-SITE (I2) (P:L)
+
+                                 COMPUTE WK-SITE-LEN (I2) =
+                                         WK-TITLE-A3-LEN + 2 
+                                       + WK-TITLE-A3-2-LEN
+
+                             WHEN WK-SITE (I2) (1:2) = "./"
+                                 MOVE SPACE TO WK-TITLE-A3
+                                 MOVE ZERO  TO WK-TITLE-A3-LEN
+                                 MOVE SPACE TO WK-TITLE-A3-2
+                                 MOVE ZERO  TO WK-TITLE-A3-2-LEN
+                                 UNSTRING WK-SITE (I2) (3:)
+                                   DELIMITED BY " !" OR "  "
+                                   INTO
+                                     WK-TITLE-A3 COUNT WK-TITLE-A3-LEN
+                                     WK-TITLE-A3-2 
+                                               COUNT WK-TITLE-A3-2-LEN
+                                 END-UNSTRING
+      *    *** TBL02 SEARCH 2
+                                 PERFORM S034-10     THRU    S034-EX
+
+                                 MOVE WK-TITLE-A3-LEN TO L
+                                 MOVE 1 TO P
+                                 MOVE WK-TITLE-A3 (1:L) TO
+                                      WK-SITE (I2) (P:)
+                                 ADD  L TO P
+
+                                 MOVE " !" TO WK-SITE (I2) (P:2)
+                                 ADD  2 TO P
+
+                                 MOVE WK-TITLE-A3-2-LEN TO L
+                                 MOVE WK-TITLE-A3-2 (1:L) TO
+                                      WK-SITE (I2) (P:L)
+
+                                 COMPUTE WK-SITE-LEN (I2) =
+                                         WK-TITLE-A3-LEN + 2 
+                                       + WK-TITLE-A3-2-LEN
+
+                             WHEN OTHER
+                                 CONTINUE
+                           END-EVALUATE
+                       END-PERFORM
+                   END-IF
+
            END-READ
            .
        S030-EX.
@@ -876,14 +1382,53 @@
                 OR WK-SITE (01)(WK-SITE-LEN (1) - 8:9) = ".jpg?new "
                 OR WK-SITE (01)(WK-SITE-LEN (1) - 10:11) = ".jpg?newav "
                 OR WK-SITE (01)(WK-SITE-LEN (1) - 9:10) = ".jpg?newav"
+                OR WK-SITE (01)(WK-SITE-LEN (1) - 3:4) = ".png"
       *    *** XVI CHANNEL IMG 対応
                    INSPECT WK-SITE (01) REPLACING
                            ALL "==." BY "==,"
                    MOVE    WK-SITE (01) TO     TBL01-IMG  (TBL01-IDX)
-                   MOVE    SPACE       TO      TBL01-SITE (TBL01-IDX 1)
-           ELSE
-                   MOVE    SPACE TO    TBL01-IMG  (TBL01-IDX)
-                   MOVE    WK-SITE (01) TO     TBL01-SITE (TBL01-IDX 1)
+                   MOVE    WK-SITE-LEN (01) TO TBL01-IMG-LEN (TBL01-IDX)
+
+      *    *** WK-ACCEPT1  = "S" はWK-FILE=050,062 のみ指定可
+      *    *** スマホ
+                   IF      WK-ACCEPT1  = "S"
+                      AND ( WK-SITE (01) (1:28) =
+                           "https://fourhoi.com/actress/"
+                         OR WK-SITE (01) (1:29) =
+                           "https://d.surrit.com/actress/" )
+                       IF  WK-SITE (01) (1:28) =
+                           "https://fourhoi.com/actress/"
+                           MOVE    28          TO      L3
+                           MOVE    29          TO      L4
+                       ELSE
+                           MOVE    29          TO      L3
+                           MOVE    30          TO      L4
+                       END-IF
+                       IF      WK-FILE     = "050"
+                           MOVE    "image70/"   TO TBL01-IMG (TBL01-IDX)
+                           COMPUTE L = 8 + WK-SITE-LEN (01) - L3
+                           MOVE    L TO TBL01-IMG-LEN (TBL01-IDX)
+                           MOVE     WK-SITE (01) (L4:L) TO
+                                    TBL01-IMG  (TBL01-IDX) (9:L)
+                       ELSE
+                           MOVE    "image  /"   TO TBL01-IMG (TBL01-IDX)
+                           COMPUTE L = 8 + WK-SITE-LEN (01) - L3
+                           MOVE    L TO TBL01-IMG-LEN (TBL01-IDX)
+      *    *** https://fourhoi.com/actress/1093673-t.jpg =>
+      *    *** 29は1093673-t.jpg をセット
+      *    *** https://d.surrit.com/actress/1099846-t.jpg が2026.11頃から増えた
+                           MOVE    SW-YOUTUBE TO 
+                                   TBL01-IMG  (TBL01-IDX) (6:2)
+                           MOVE    WK-SITE (01) (L4:L) TO
+                                   TBL01-IMG  (TBL01-IDX) (9:L)
+                       END-IF
+                   END-IF
+                   MOVE    SPACE       TO  TBL01-SITE     (TBL01-IDX 1)
+                   MOVE    ZERO        TO  TBL01-SITE-LEN (TBL01-IDX 1)
+               ELSE
+                   MOVE    SPACE       TO   TBL01-IMG     (TBL01-IDX)
+                   MOVE    ZERO        TO   TBL01-IMG-LEN (TBL01-IDX)
+                   MOVE    WK-SITE (01) TO  TBL01-SITE    (TBL01-IDX 1)
            END-IF
 
            MOVE    WK-SITE (02) TO     TBL01-SITE (TBL01-IDX 2)
@@ -914,6 +1459,18 @@
 
            PERFORM VARYING P FROM 1 BY 1
                    UNTIL P > 20
+                   MOVE    WK-SITE-LEN (P) TO      TBL01-SITE-LEN
+                                                   (TBL01-IDX P)
+                   IF      WK-ACCEPT2  =       "N05"
+                       IF      WK-SITE (P) (WK-SITE-LEN (P) - 2:3)
+                             = " 05"
+                           MOVE    SPACE       TO
+                                   TBL01-SITE (TBL01-IDX P)
+                           MOVE    ZERO        TO
+                                   TBL01-SITE-LEN (TBL01-IDX P)
+                       END-IF
+                   END-IF
+
                    IF      WK-SITE-LEN-MAX <       WK-SITE-LEN (P)
                        AND WK-PIN2-LEN NOT =   ZERO
                        AND WK-SITE (P) (1:1) NOT = SPACE
@@ -926,6 +1483,30 @@
        S032-EX.
            EXIT.
 
+      *    *** TBL02 SEARCH 2
+       S034-10.
+
+           MOVE    "N"         TO      SW-SEARCH
+           PERFORM VARYING I4 FROM 1 BY 1
+                   UNTIL I4 > I4-MAX
+                      OR SW-SEARCH = "Y"
+      *    *** WK-SITE = indexＭｉｓｓＡＶ　あいださくら 02.html  ,
+                   COMPUTE L5 = WK-TITLE-A3-LEN - 13
+
+                   IF      TBL02-NAME (I4) (1:L5)= WK-TITLE-A3 (6:L5)
+                           MOVE    "Y"         TO      SW-SEARCH
+                           MOVE    "index"     TO      WK-TITLE-A3 (1:5)
+                           MOVE    TBL02-ID (I4) (1:1) TO 
+                                   WK-TITLE-A3 (6:1)
+                           MOVE    TBL02-ID (I4) (4:1) TO 
+                                   WK-TITLE-A3 (7:1)
+                           MOVE    "M"         TO      WK-TITLE-A3 (8:1)
+                   END-IF
+           END-PERFORM
+           .
+       S034-EX.
+           EXIT.
+
       *    *** コード変換 UTF8=>SJIS
        S040-10.
 
@@ -935,17 +1516,43 @@
            MOVE    200         TO      WDE05-BUF2-LEN
            COMPUTE WDE05-BUF1-LEN = 200 - 5
            MOVE    WK-PIN1-CNT TO      WDE05-BUF1-CNT
-           CALL    "DECODE05"  USING   WDE05-DECODE05-AREA
-                                       WK-TITLE (9:)
-                                       WK-POT1-F-NAME21
 
-           PERFORM VARYING I FROM 200 BY -1
-                   UNTIL I < 2
-                      OR WK-POT1-F-NAME21 (I:1) NOT = SPACE
+      *    *** ＭｉｓｓＡＶ => ＳｉｓｓＡＶ
+           IF      WK-ACCEPT1  =       "S"
+      *    *** スマホ用は1バイトずらす
+                   CALL    "DECODE05"  USING   WDE05-DECODE05-AREA
+                                               WK-TITLE (9:)
+                                               WK-POT1-F-NAME31
+      *    *** 50=MISSAV
+                   IF      WK-FILE     =       "050"
+                           MOVE    WK-POT1-F-NAME31 TO
+                                   WK-POT1-F-NAME21 (2:)
+      *    *** index#MissAV.html
+                           MOVE    "#"         TO
+                                   WK-POT1-F-NAME21 (1:1)
+                   ELSE
+                           MOVE    WK-POT1-F-NAME31 TO 
+                                   WK-POT1-F-NAME21 (2:)
+      *    *** index.A0MｉｓｓＡＶ　白上咲花 02html
+                           MOVE    SW-YOUTUBE TO
+                                   WK-POT1-F-NAME21 (1:2)
+                           MOVE    "M" TO
+                                   WK-POT1-F-NAME21 (3:1)
+                   END-IF
+           ELSE
+      *    *** indexMissAV.html
+                   CALL    "DECODE05"  USING   WDE05-DECODE05-AREA
+                                               WK-TITLE (9:)
+                                               WK-POT1-F-NAME21
+           END-IF
+
+           PERFORM VARYING I2 FROM 200 BY -1
+                   UNTIL I2 < 2
+                      OR WK-POT1-F-NAME21 (I2:1) NOT = SPACE
                    CONTINUE
            END-PERFORM
 
-           MOVE    ".html"     TO      WK-POT1-F-NAME21 (I + 1:5)
+           MOVE    ".html"     TO      WK-POT1-F-NAME21 (I2 + 1:5)
           .
        S040-EX.
            EXIT.
@@ -953,12 +1560,12 @@
       *    *** WRITE POT1 (HTML 前データ出力)
        S050-10.
 
-           MOVE    "<DOCTYPE html>"
+           MOVE    "<!DOCTYPE html>"
                                TO      POT1-REC
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
-           MOVE    "<html>"
+           MOVE    "<html lang='ja'>"
                                TO      POT1-REC
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
@@ -968,19 +1575,28 @@
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
-           MOVE    '<meta charset="utf-8">'
+           MOVE    "<meta charset='utf-8'>"
                                TO      POT1-REC
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
-           WRITE   POT1-REC    FROM    WK-META1
-           ADD     1           TO      WK-POT1-CNT
+      *     WRITE   POT1-REC    FROM    WK-META1
+      *     ADD     1           TO      WK-POT1-CNT
 
-           WRITE   POT1-REC    FROM    WK-META2
-           ADD     1           TO      WK-POT1-CNT
+      *     WRITE   POT1-REC    FROM    WK-META2
+      *     ADD     1           TO      WK-POT1-CNT
 
-           WRITE   POT1-REC    FROM    WK-META3
-           ADD     1           TO      WK-POT1-CNT
+      *     WRITE   POT1-REC    FROM    WK-META3
+      *     ADD     1           TO      WK-POT1-CNT
+
+      *    *** スマホの時、
+      *    *** <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      *    *** を入れる
+      *    *** 入れると表示おかしいので、コメントにする
+      *     IF      WK-ACCEPT1  =       "S"
+      *             WRITE   POT1-REC    FROM    WK-META4
+      *             ADD     1           TO      WK-POT1-CNT
+      *     END-IF
 
            MOVE    "<title>"   TO      POT1-REC
            WRITE   POT1-REC
@@ -994,9 +1610,19 @@
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
-           MOVE
-           '<link rel="stylesheet" type="text/css" href="mystyle.css">'
+      *    *** 32=Youtube 動画サムネイル拡大
+           IF      WK-FILE     =       "032"
+               AND 
+                 ( WK-TITLE-HEAD (1:09) = "NEC_EXCEL"
+                OR WK-TITLE-HEAD (1:12) = "DEKIRU_EXCEL" )
+               MOVE
+           "<link rel='stylesheet' type='text/css' href='mystyle2.css'>"
                                TO      POT1-REC
+           ELSE
+               MOVE
+           "<link rel='stylesheet' type='text/css' href='mystyle.css'>"
+                               TO      POT1-REC
+           END-IF
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
@@ -1044,12 +1670,64 @@
       *    *** WRITE POT1 (HTML 後データ出力)
        S070-10.
 
-           MOVE    '</tr></table><a href="#top">TOP</a></body></html>'
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
-           .
+      *    *** 50=MissAV
+           IF      WK-FILE     =       "050"
+      *    *** 62=ＭｉｓｓＡＶ 動画サムネイル拡大
+                                    OR "062"
+                   MOVE    WK-ENDHTML1 TO      POT1-REC
+                   WRITE   POT1-REC
+                   MOVE    WK-ENDHTML2 TO      POT1-REC
+                   WRITE   POT1-REC
+                   MOVE    WK-ENDHTML3 TO      POT1-REC
+                   WRITE   POT1-REC
+                   MOVE    WK-ENDHTML4 TO      POT1-REC
+                   WRITE   POT1-REC
+                   MOVE    WK-ENDHTML5 TO      POT1-REC
+                   WRITE   POT1-REC
+                   MOVE    WK-ENDHTML6 TO      POT1-REC
+                   WRITE   POT1-REC
+                   MOVE    WK-ENDHTML7 TO      POT1-REC
+                   WRITE   POT1-REC
+                   MOVE    WK-ENDHTML8 TO      POT1-REC
+                   WRITE   POT1-REC
+                   ADD     8           TO      WK-POT1-CNT
+           ELSE
+                   MOVE    
+                   "</tr></table><a href='#top'>TOP</a></body></html>"
+                                       TO      POT1-REC
+                   WRITE   POT1-REC
+                   ADD     1           TO      WK-POT1-CNT
+           END-IF
+          .
        S070-EX.
+           EXIT.
+
+      *    *** READ PRM1
+       S080-10.
+
+           READ    PRM1-F
+               AT  END
+                   MOVE    HIGH-VALUE  TO      WK-PRM1-EOF
+               NOT  AT  END
+                   ADD     1           TO      WK-PRM1-CNT
+           END-READ
+           .
+       S080-EX.
+           EXIT.
+
+      *    *** PRM1 TBL02 SET
+       S082-10.
+
+           ADD     1           TO      I4
+           IF      I4          >       1000
+                   DISPLAY WK-PGM-NAME " PRM1 TBL02 OVER I4=" I4
+                   STOP    RUN
+           END-IF
+           MOVE    PRM1-ID     TO      TBL02-ID   (I4)
+           MOVE    PRM1-NAME   TO      TBL02-NAME (I4)
+           MOVE    I4          TO      I4-MAX
+           .
+       S082-EX.
            EXIT.
 
       *    *** <td> データ出力
@@ -1064,7 +1742,7 @@
                                     OR "025" OR "030"
                                     OR "050"
                    IF      WK-ITEM3    =       "OF "
-                       IF      L           =       ZERO
+                       IF      L2           =       ZERO
                            ADD     1           TO      I
                        ELSE
                            CONTINUE
@@ -1094,6 +1772,7 @@
       *    *** 62=ＭｉｓｓＡＶ 動画サムネイル拡大
       *    *** 18=世界の女優一覧
       *    *** 65 みんなのAV.com 検索結果 画像拡大
+      *    *** 66 MissAV 女優リスト ランク順
            IF      WK-FILE     =       "021" OR "022"
                                     OR "025" OR "030"
                                     OR "018"
@@ -1101,68 +1780,114 @@
                                     OR "050"
                                     OR "062"
                                     OR "065"
+                                    OR "066"
                    IF      WK-ITEM3    =       "OF "
-                       IF      L           =       ZERO
-      *                     MOVE    '<td valign="top">' TO      POT1-REC
-                           MOVE    '<td>'      TO      POT1-REC
+                       IF      L2           =       ZERO
+      *                     MOVE    "<td valign='top'>" TO      POT1-REC
+                           MOVE    "<td>"      TO      POT1-REC
                            WRITE   POT1-REC
                            ADD     1           TO      WK-POT1-CNT
 
       *                     IF      WK-FILE     =       "025"
-                               MOVE    '<p class="welcome8">'
-                                               TO      POT1-REC
+      *                         MOVE    "<p class='welcome8'>"
+      *                                         TO      POT1-REC
       *                     ELSE
-      *                         MOVE    '<p class="welcome6">'
+      *                         MOVE    "<p class='welcome6'>"
       *                                         TO      POT1-REC
       *                     END-IF
+
+                           EVALUATE TRUE
+                               WHEN WK-WIDTH = 10
+                                   MOVE    "<p class='welcomeA'>"
+                                               TO      POT1-REC
+                               WHEN WK-WIDTH = 8
+                                   MOVE    "<p class='welcome8'>"
+                                               TO      POT1-REC
+                               WHEN WK-WIDTH = 7
+                                   MOVE    "<p class='welcome7'>"
+                                               TO      POT1-REC
+                               WHEN WK-WIDTH = 5
+                                   MOVE    "<p class='welcome5'>"
+                                               TO      POT1-REC
+                               WHEN WK-WIDTH = 4
+                                   MOVE    "<p class='welcome4'>"
+                                               TO      POT1-REC
+                               WHEN WK-WIDTH = 3
+                                   MOVE    "<p class='welcome3'>"
+                                               TO      POT1-REC
+                               WHEN WK-WIDTH = 2
+                                   MOVE    "<p class='welcome2'>"
+                                               TO      POT1-REC
+                               WHEN WK-WIDTH = 1
+                                   MOVE    "<p class='welcome1'>"
+                                               TO      POT1-REC
+                               WHEN OTHER
+                                   MOVE    "<p class='welcome6'>"
+                                               TO      POT1-REC
+                           END-EVALUATE
                            WRITE   POT1-REC
                            ADD     1           TO      WK-POT1-CNT
                        ELSE
                            CONTINUE
                        END-IF
                    ELSE
-      *                     MOVE    '<td valign="top">' TO      POT1-REC
-                           MOVE    '<td>'      TO      POT1-REC
+      *                     MOVE    "<td valign='top'>" TO      POT1-REC
+                           MOVE    "<td>"      TO      POT1-REC
                            WRITE   POT1-REC
                            ADD     1           TO      WK-POT1-CNT
 
-      *                     IF      WK-FILE     =       "025"
-                           IF      WK-WIDTH     =       8
-                               MOVE    '<p class="welcome8">'
+                           EVALUATE TRUE
+                               WHEN WK-WIDTH = 10
+                                   MOVE    "<p class='welcome1A'>"
                                                TO      POT1-REC
-                           ELSE
-                             IF      WK-WIDTH     =       2
-                               MOVE    '<p class="welcome2">'
+                               WHEN WK-WIDTH = 8
+                                   MOVE    "<p class='welcome8'>"
                                                TO      POT1-REC
-                             ELSE
-                               IF      WK-WIDTH     =       5
-                                 MOVE    '<p class="welcome5">'
-                                                 TO      POT1-REC
-                               ELSE
-                                 MOVE    '<p class="welcome6">'
-                                                 TO      POT1-REC
-                               END-IF
-                             END-IF
-                           END-IF
+                               WHEN WK-WIDTH = 7
+                                   MOVE    "<p class='welcome7'>"
+                                               TO      POT1-REC
+                               WHEN WK-WIDTH = 5
+                                   MOVE    "<p class='welcome5'>"
+                                               TO      POT1-REC
+                               WHEN WK-WIDTH = 4
+                                   MOVE    "<p class='welcome4'>"
+                                               TO      POT1-REC
+                               WHEN WK-WIDTH = 3
+                                   MOVE    "<p class='welcome3'>"
+                                               TO      POT1-REC
+                               WHEN WK-WIDTH = 2
+                                   MOVE    "<p class='welcome2'>"
+                                               TO      POT1-REC
+                               WHEN WK-WIDTH = 1
+                                   MOVE    "<p class='welcome1'>"
+                                               TO      POT1-REC
+                               WHEN OTHER
+                                   MOVE    "<p class='welcome6'>"
+                                               TO      POT1-REC
+                           END-EVALUATE
                            WRITE   POT1-REC
                            ADD     1           TO      WK-POT1-CNT
                    END-IF
            ELSE
-      *             MOVE    '<td valign="top">' TO      POT1-REC
-                   MOVE    '<td>'      TO      POT1-REC
+      *             MOVE    "<td valign='top'>" TO      POT1-REC
+                   MOVE    "<td>"      TO      POT1-REC
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
 
       *    *** 26=お菓子系２,23=お菓子系．ｃｏｍ
                    EVALUATE TRUE
                        WHEN WK-FILE     =      "023"
-                           MOVE    '<p class="welcome3">'
+                           MOVE    "<p class='welcome3'>"
                                        TO      POT1-REC
-                       WHEN WK-FILE     =      "026"
+      *    *** 
+      *    *** WIDTH TEST53 SET を優先する
+      *    *** 35-49 welcome6 SET止める
+
+      *                 WHEN WK-FILE     =      "026"
       *    *** 28=expo_jam_2018
-                                            OR "028"
+      *                                      OR "028"
       *    *** 29=DMM 検索
-                                            OR "029"
+      *                                      OR "029"
       *    *** 34=DMM 動画サムネイル拡大
       *                                      OR "034"
       *    *** 62=ＭｉｓｓＡＶ 動画サムネイル拡大
@@ -1182,30 +1907,69 @@
       *    *** 47=中国系アーティスト一覧
       *    *** 48=中国系アーティスト２一覧
       *    *** 49=中国系アーティスト３一覧
-      *    *** 64=音韓、女性韓国アイドルグループ
-                                  OR "035" OR "036" OR "037" OR "038"
-                                  OR "039" OR "040" OR "041" OR "042"
-                                  OR "043" OR "044" OR "045" OR "046"
-                                  OR "047" OR "048" OR "049" OR "064"
-      *    *** 65 みんなのAV.com 検索結果 画像拡大
-                                  OR "065"
-                           MOVE    '<p class="welcome6">'
-                                       TO      POT1-REC
+      *                            OR "035" OR "036" OR "037" OR "038"
+      *                            OR "039" OR "040" OR "041" OR "042"
+      *                            OR "043" OR "044" OR "045" OR "046"
+      *                            OR "047" OR "048" OR "049"
+
+      *                     MOVE    "<p class='welcome6'>"
+      *                                 TO      POT1-REC
       *    *** 56=neko
                        WHEN WK-FILE     =      "056"
       *    *** 32=Youtube 動画サムネイル拡大
                                             OR "032"
                            IF      WK-WIDTH     =       2
-                                   MOVE    '<p class="welcome2">'
+                                   MOVE    "<p class='welcome2'>"
                                              TO      POT1-REC
                            ELSE
-                                   MOVE    '<p class="welcome5">'
+                                   MOVE    "<p class='welcome5'>"
                                              TO      POT1-REC
                            END-IF
 
-                       WHEN OTHER
-                           MOVE    '<p class="welcome8">'
+                       WHEN WK-WIDTH = 10
+      *                     MOVE    "<p class='welcomeA'>"
+      *                                 TO      POT1-REC
+      *    *** CSS 修正したためスマホ側、表示おかしいため、PCと別のCSS使う為
+      *                     IF      WK-ACCEPT1  =       "S"
+                                MOVE    "<p class='welcome1A'>"
+                                            TO      POT1-REC
+      *                     ELSE
+      *                          MOVE    "<p class='welcomeA'>"
+      *                                      TO      POT1-REC
+      *                     END-IF
+      *                 WHEN WK-WIDTH = 8
+      *                      MOVE    "<p class='welcome8'>"
+      *                                 TO      POT1-REC
+                       WHEN WK-WIDTH = 7
+                            MOVE    "<p class='welcome7'>"
                                        TO      POT1-REC
+                       WHEN WK-WIDTH = 6
+                            MOVE    "<p class='welcome6'>"
+                                       TO      POT1-REC
+                       WHEN WK-WIDTH = 5
+                            MOVE    "<p class='welcome5'>"
+                                       TO      POT1-REC
+                       WHEN WK-WIDTH = 4
+                            MOVE    "<p class='welcome4'>"
+                                       TO      POT1-REC
+                       WHEN WK-WIDTH = 3
+                            MOVE    "<p class='welcome3'>"
+                                       TO      POT1-REC
+                       WHEN WK-WIDTH = 2
+                            MOVE    "<p class='welcome2'>"
+                                       TO      POT1-REC
+                       WHEN WK-WIDTH = 1
+                            MOVE    "<p class='welcome1'>"
+                                       TO      POT1-REC
+                       WHEN OTHER
+      *    *** CSS 修正したためスマホ側、表示おかしいため、PCと別のCSS使う為
+      *                     IF      WK-ACCEPT1  =       "S"
+                                MOVE    "<p class='welcome18'>"
+                                            TO      POT1-REC
+      *                     ELSE
+      *                          MOVE    "<p class='welcome8'>"
+      *                                      TO      POT1-REC
+      *                     END-IF
                    END-EVALUATE
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
@@ -1215,6 +1979,8 @@
 
       *    *** 50=MissAV
            IF      WK-FILE     =       "050"
+      *    *** 66 MissAV 女優リスト ランク順
+                                    OR "066"
                    MOVE    ZERO        TO      WK-COUNT-1
                                                WK-COUNT-2
                                                WK-COUNT-3
@@ -1244,6 +2010,9 @@
                     OR WK-TITLE-A (1:21) = "https://jable.tv/hot/"
                     OR WK-TITLE-A (1:27) = "https://www.minnano-av.com/"
                     OR WK-TITLE-A (1:17) = "file:///C:/Users/"
+                    OR WK-TITLE-A (1:25) = "https://mizugispocos.com/"
+                    OR WK-TITLE-A (1:45) = 
+                       "https://xn--vr-ig4a2erb1o.tokyo/bijin-av-joyu"
       *    *** 最近の更新 AVをオンラインで見る
                  OR WK-TITLE-A (1:30) = "https://missav.ai/dm539/ja/new"
       *    *** 新作 AVをオンラインで見る
@@ -1251,6 +2020,8 @@
       *    *** 無修正リーク AVをオンラインで見る
                     OR WK-TITLE-A (1:42) 
                     = "https://missav.ai/dm817/ja/uncensored-leak"
+      *    *** index
+                    OR WK-TITLE-A (1:5)  = "index"
 
                         OR WK-COUNT-1 NOT = ZERO
                         OR WK-COUNT-2 NOT = ZERO
@@ -1268,6 +2039,7 @@
                    END-IF
            END-IF
 
+      *    *** 32 => 62 (TEST53 で変更)
       *    *** 62=ＭｉｓｓＡＶ 動画サムネイル拡大
            IF      WK-FILE     =       "062"
                    MOVE    "Y"         TO      SW-MISSAV
@@ -1287,7 +2059,9 @@
       *    *** 62=ＭｉｓｓＡＶ 動画サムネイル拡大
                                     OR "062"
       *    *** 65 みんなのAV.com 検索結果 画像拡大
+      *    *** 66 MissAV 女優リスト ランク順
                                     OR "065"
+                                    OR "066"
              IF  WK-ITEM3      =       "OF "
                  CONTINUE
              ELSE
@@ -1402,35 +2176,44 @@
       *    ***
                   OR   WK-TITLE-A (1:27) = "https://www.minnano-av.com/"
 
-                       MOVE    "<a href='" TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
+      *    *** NEC
+                  OR   WK-TITLE-A (1:24) = "https://faq.nec-lavie.jp"
+
+      *    *** DEKIRU
+                  OR   WK-TITLE-A (1:18) = "https://dekiru.net"
+
+                       MOVE    "<a href='" TO      POT1-REC (1:)
+                       MOVE    10          TO      P
 
       *    *** 32=Youtube 動画サムネイル拡大
                        IF      WK-FILE     =       "032"
                            IF      WK-ITEM4 (1:32) = 
                                    "https://www.youtube.com/playlist"
-                               MOVE    WK-ITEM4    TO      POT1-REC
-                               WRITE   POT1-REC
-                               ADD     1           TO      WK-POT1-CNT
+                               MOVE    WK-ITEM4-LEN TO     L
+                               MOVE    WK-ITEM4    TO     POT1-REC (P:L)
+                               ADD     L           TO      P
                            ELSE
-                               MOVE    WK-TITLE-A  TO      POT1-REC
-                               WRITE   POT1-REC
-                               ADD     1           TO      WK-POT1-CNT
+                               MOVE    WK-TITLE-A-LEN TO   L
+                               MOVE    WK-TITLE-A  TO     POT1-REC (P:L)
+                               ADD     L           TO      P
                            END-IF
                        ELSE
-                           MOVE    WK-TITLE-A  TO      POT1-REC
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
+                           MOVE    WK-TITLE-A-LEN TO   L
+                           MOVE    WK-TITLE-A  TO      POT1-REC (P:L)
+                           ADD     L           TO      P
                        END-IF
+
       *    ***WK-FILE 21=XVI,30=XVIS
                        IF      WK-FILE     =       "021" OR "030"
                          IF  WK-ITEM3 (1:11) =   "videos-best"
                           OR WK-ITEM3 (1:13) =   "videos-rating"
-                           MOVE    ","         TO      POT1-REC (1:1)
-                           MOVE    WK-ITEM3    TO      POT1-REC (2:)
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
+                           MOVE    ","         TO      POT1-REC (P:1)
+                           ADD     1           TO      P
+
+                           MOVE    WK-ITEM3-LEN TO     L
+                           MOVE    WK-ITEM3    TO      POT1-REC (P:L)
+                           ADD     L           TO      P
+
                            MOVE    WK-ITEM4    TO      WK-ITEM3
                            MOVE    WK-ITEM4-LEN TO     WK-ITEM3-LEN
                            MOVE    SPACE       TO      WK-ITEM4
@@ -1439,46 +2222,93 @@
                            IF  WK-ITEM3 (1:7) =   "premium"
                            AND WK-ITEM4 (1:6) =   "rating"
                              MOVE    ",premium,rating" 
-                                               TO      POT1-REC
-                             MOVE    SPACE     TO      WK-ITEM3
-                             WRITE   POT1-REC
-                             ADD     1         TO      WK-POT1-CNT
+                                                 TO      POT1-REC (P:15)
+                             ADD     15          TO      P
+
+                             MOVE    SPACE       TO      WK-ITEM3
+                             MOVE    ZERO        TO      WK-ITEM3-LEN
                            ELSE
                              CONTINUE
                            END-IF
                          END-IF
                        END-IF
 
-                       MOVE    "'><br>" 
-                                           TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
-                       MOVE    '<img src="'
-                                           TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
+                       MOVE    "'>"        TO      POT1-REC (P:2)
+                       ADD     2           TO      P
 
-                       MOVE    WK-ITEM3    TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
+                     IF  WK-ITEM3 (1:1) NOT = SPACE
+                       MOVE    "<img src='" TO     POT1-REC (P:10)
+                       ADD     10           TO     P
+
+                       IF      WK-ACCEPT1 = "S"
+                           MOVE SPACE TO WK-ITEM21
+                                         WK-ITEM22
+                                         WK-ITEM23
+                                         WK-ITEM24
+                                         WK-ITEM25
+                           MOVE ZERO  TO WK-ITEM21-LEN
+                                         WK-ITEM22-LEN
+                                         WK-ITEM23-LEN
+                                         WK-ITEM24-LEN
+                                         WK-ITEM25-LEN
+                           UNSTRING WK-ITEM3
+                           DELIMITED BY "/" OR "-uncensored-leak"
+                                            OR "-chinese-subtitle"
+                                            OR "-english-subtitle"
+                             INTO
+                             WK-ITEM21 COUNT WK-ITEM21-LEN
+                             WK-ITEM22 COUNT WK-ITEM22-LEN
+                             WK-ITEM23 COUNT WK-ITEM23-LEN
+                             WK-ITEM24 COUNT WK-ITEM24-LEN
+                             WK-ITEM25 COUNT WK-ITEM25-LEN
+                           IF  WK-ITEM23 (1:11) = "fourhoi.com"
+                             MOVE "image" TO POT1-REC (P:5)
+                             ADD   5      TO P
+                             IF  WK-FILE = "050"
+                                 MOVE "70/" TO POT1-REC (P:3)
+                                 ADD  3     TO P
+                             ELSE
+                                 MOVE SW-YOUTUBE TO POT1-REC (P:2)
+                                 ADD  2          TO P
+
+                                 MOVE "/"  TO POT1-REC (P:1)
+                                 ADD  1          TO P
+                             END-IF
+
+                             MOVE WK-ITEM24 TO POT1-REC(P:WK-ITEM24-LEN)
+                             ADD  WK-ITEM24-LEN TO P
+
+                             MOVE ".jpg" TO POT1-REC (P:4)
+                             ADD  4      TO P
+                           ELSE
+                             MOVE    WK-ITEM3-LEN TO     L
+                             MOVE    WK-ITEM3    TO      POT1-REC (P:L)
+                             ADD     L           TO      P
+                           END-IF
+                       ELSE
+                           MOVE    WK-ITEM3-LEN TO     L
+                           MOVE    WK-ITEM3    TO      POT1-REC (P:L)
+                           ADD     L           TO      P
+                       END-IF
 
       *    *** loading="lazy" は、ｉｍｇ読み込みを遅らせる
       *    *** スクロールで画像のところに来てはじめて読み込みが行われます。
-                       MOVE    '" loading="lazy" alt=""'
-                                           TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
+                       MOVE    "' loading='lazy' alt=''"
+                                           TO      POT1-REC (P:23)
+                       ADD     23          TO      P
 
-                       MOVE    '><br><br>' TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
+                       MOVE    "><br><br>" TO      POT1-REC (P:9)
+                       ADD     9           TO      P
+                     ELSE
+                        CONTINUE
+                     END-IF
 
-                       MOVE    WK-TITLE    TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
+                       MOVE    WK-TITLE-LEN TO     L
+                       MOVE    WK-TITLE    TO      POT1-REC (P:L)
+                       ADD     L           TO      P
 
-                       MOVE    "</a>" 
-                                           TO      POT1-REC
+                       MOVE    "</a>"      TO      POT1-REC (P:4)
+
                        WRITE   POT1-REC
                        ADD     1           TO      WK-POT1-CNT
 
@@ -1489,16 +2319,14 @@
       *    *** 65 みんなのAV.com 検索結果 画像拡大
                                                 OR "065"
 
-                               MOVE    "<a href='" TO      POT1-REC
-                               WRITE   POT1-REC
-                               ADD     1           TO      WK-POT1-CNT
+                               MOVE    "<a href='" TO      POT1-REC (1:)
+                               MOVE    10          TO      P
 
                                MOVE    "https://missav.ai/ja/search/" TO
       *                         MOVE    "https://NjavTV.com/ja/search/" TO
 
-                                       POT1-REC
-                               WRITE   POT1-REC
-                               ADD     1           TO      WK-POT1-CNT
+                                                         POT1-REC (P:28)
+                               ADD     28          TO      P
 
                                MOVE    SPACE       TO      WK-TITLE-A3
                                MOVE    ZERO        TO      Q1
@@ -1518,43 +2346,55 @@
                                    END-EVALUATE
                                END-PERFORM
 
-                               MOVE    WK-TITLE-A3 TO      POT1-REC
-                               WRITE   POT1-REC
-                               ADD     1           TO      WK-POT1-CNT
+                               MOVE    Q1          TO      L
+                               MOVE    WK-TITLE-A3 TO     POT1-REC (P:L)
+                               ADD     L           TO      P
 
-                               MOVE    "'><br><br>" TO     POT1-REC
-                               WRITE   POT1-REC
-                               ADD     1           TO      WK-POT1-CNT
-                               MOVE    "MISSAV"    TO      POT1-REC
+                               MOVE    "'><br><br>" TO   POT1-REC (P:10)
+                               ADD     10          TO      P
+
+                               MOVE    "MISSAV"    TO     POT1-REC (P:6)
+                               ADD     6            TO      P
       *                         MOVE    "NjavTV"    TO      POT1-REC
-
-                               WRITE   POT1-REC
-                               ADD     1           TO      WK-POT1-CNT
 
       *    *** 65 みんなのAV.com 検索結果 画像拡大
                                IF      WK-FILE = "065"
 
-                                   MOVE    "<br><br>" TO     POT1-REC
-                                   WRITE   POT1-REC
-                                   ADD     1           TO    WK-POT1-CNT
+                                   MOVE    "<br><br>" TO  POT1-REC (P:8)
+                                   ADD     8           TO    P
 
-                                   MOVE    WK-ITEM4    TO    POT1-REC
-                                   WRITE   POT1-REC
-                                   ADD     1           TO    WK-POT1-CNT
+                                   MOVE    WK-ITEM4-LEN TO   L
+                                   MOVE    WK-ITEM4    TO POT1-REC (P:L)
+                                   ADD     L           TO    P
 
-                                   MOVE    "<br><br>" TO     POT1-REC
-                                   WRITE   POT1-REC
-                                   ADD     1           TO    WK-POT1-CNT
+                                   MOVE    "<br><br>"  TO POT1-REC (P:8)
+                                   ADD     8           TO    P
 
-                                   MOVE    WK-ITEM5    TO    POT1-REC
-                                   WRITE   POT1-REC
-                                   ADD     1           TO    WK-POT1-CNT
+                                   MOVE    WK-ITEM5-LEN TO   L
+                                   MOVE    WK-ITEM5    TO POT1-REC (P:L)
+                                   ADD     L           TO    P
                                END-IF
 
-                               MOVE    "</a>"      TO      POT1-REC
+                               MOVE    "</a>"      TO    POT1-REC (P:4)
+
                                WRITE   POT1-REC
                                ADD     1           TO      WK-POT1-CNT
                        END-IF
+
+      *    *** 62(32)=Youtube 動画サムネイル拡大
+                   IF      WK-FILE     =       "062"
+                           AND WK-ITEM5    NOT =   SPACE
+                           AND WK-ITEM5-9  NOT =   ZERO
+
+                               MOVE    "<br><br>"  TO      POT1-REC (1:)
+                               MOVE    8           TO      P
+      *    *** 順位セット
+                               MOVE    WK-ITEM5-9  TO      WK-ITEM5-E-9
+                               MOVE    WK-ITEM5-E  TO    POT1-REC (P:12)
+
+                               WRITE   POT1-REC
+                               ADD     1           TO      WK-POT1-CNT
+                   END-IF
 
                        GO  TO  S100-30
                ELSE
@@ -1579,8 +2419,10 @@
                                     OR "062"
       *    *** 64=音韓、女性韓国アイドルグループ
                                     OR "064"
-      *    *** 65 みんなのAV.com 検索結果 画像拡大
+      *    *** 65=みんなのAV.com 検索結果 画像拡大
                                     OR "065"
+      *    *** 67=美韓、韓国女優
+                                    OR "067"
                    IF      WK-TITLE-A (1:1) =  SPACE
                            CONTINUE
                    ELSE
@@ -1658,6 +2500,15 @@
       *    *** 出演のAV映画を
                               OR WK-TITLE (M:20) = 
                              X"E587BAE6BC94E381AE4156E698A0E794BBE38292"
+      *    *** 50=MissAV
+      *    *** TEST140 で作成したGoogleクロームのブックマークに登録した、
+      *    *** 頁無分の女優名のみ抜き出すため
+      *    *** Y00001ＭｉｓｓＡＶ　白上咲花_FC2-PPV-3259498
+      *    *** 白上咲花 を取り出す
+
+                              OR ( WK-FILE = "050"
+                               AND WK-TITLE (M:1) = "_"
+                               AND WK-TITLE-A (1:8) = "file:///" )
 
                                    CONTINUE
                            END-PERFORM
@@ -1671,7 +2522,8 @@
                            END-IF
                    END-IF
            ELSE
-                   MOVE     WK-TITLE-LEN TO    K2
+                   MOVE    WK-TITLE-LEN      TO    K2
+                   MOVE    WK-TITLE (1:K2)   TO    WK-TITLE-X
            END-IF
 
       *     PERFORM VARYING K FROM 1 BY 1
@@ -1698,7 +2550,7 @@
       *     MOVE    "K2"        TO      WFD-ITEM
       *     MOVE    "UTF8"      TO      WFD-KANJI
       *     CALL    "FILEDUMP"  USING   WFD-FILEDUMP-AREA
-      *                                 WK-K2
+      *                                 WK-TITLE-X (1:WK-TITLE2-LEN-MAX)
 
       *    *** SAYAKA = Sayaka Tsutsumi が有る為、別人と判定する
       *     IF      SW-SEARCH   =       "Y"
@@ -1738,35 +2590,26 @@
                                     OR "065"
                IF      WK-TITLE-A (1:1) NOT =  SPACE
                    AND WK-ITEM3 (1:1) NOT = SPACE
-                   MOVE    "<a href='" TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "<a href='" TO      POT1-REC (1:)
+                   MOVE    10          TO      P
 
-                   MOVE    WK-TITLE-A  TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    WK-TITLE-A-LEN TO   L
+                   MOVE    WK-TITLE-A  TO      POT1-REC (P:L)
+                   ADD     L           TO      P
 
-                   MOVE    "'><br>" 
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "'><br>"    TO      POT1-REC (P:6)
+                   ADD     6           TO      P
 
-                   MOVE    '<img src="'
-                                           TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "<img src='" TO     POT1-REC (P:10)
+                   ADD     10          TO      P
 
-                   MOVE    WK-ITEM3 (1:WK-ITEM3-LEN) TO  POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    WK-ITEM3-LEN TO     L
+                   MOVE    WK-ITEM3    TO  POT1-REC (P:L)
+                   ADD     L           TO      P
 
-                   MOVE    '" loading="lazy" alt=""'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "' loading='lazy' alt=''><br><br>"
+                                       TO      POT1-REC (P:32)
 
-                   MOVE    '><br><br>'
-                                       TO      POT1-REC
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
 
@@ -1776,43 +2619,145 @@
                CONTINUE
            END-IF
 
+           IF      WK-FILE     = 
+      *    *** 66 MissAV 女優リスト ランク順
+                                       "066"
+                   MOVE    "<a href='" TO      POT1-REC (1:)
+                   MOVE    10          TO      P
+
+                   MOVE    WK-TITLE-A-LEN TO   L
+                   MOVE    WK-TITLE-A  TO      POT1-REC (P:L)
+                   ADD     L           TO      P
+
+                   MOVE    "'><br>"    TO      POT1-REC (P:6)
+                   ADD     6           TO      P
+
+                   IF      WK-ITEM3 (1:1) NOT = SPACE
+
+                       MOVE    "<img src='" TO     POT1-REC (P:10)
+                       ADD     10          TO      P
+
+                       MOVE    WK-ITEM3-LEN TO     L
+                       MOVE    WK-ITEM3    TO      POT1-REC (P:L)
+                       ADD     L           TO      P
+
+                       MOVE    "' loading='lazy' alt=''><br><br>"
+                                           TO      POT1-REC (P:32)
+                       ADD     32          TO      P
+
+                   ELSE
+                     IF      SW-SEARCH   =       "Y"
+                       MOVE    "<img src='" TO      POT1-REC (P:10)
+                       ADD     10           TO      P
+
+                       IF      TBL01-IMG (TBL01-IDX) = SPACE
+                           MOVE    "image/"    TO      POT1-REC (P:6)
+                           ADD     6           TO      P
+
+                           MOVE    K2          TO      L
+                           MOVE    WK-TITLE (1:K2) TO  POT1-REC (P:L)
+                           ADD     L           TO      P
+
+                           MOVE   ".jpg' loading='lazy' alt=''><br><br>"
+                                               TO      POT1-REC (P:27)
+                           ADD     36          TO      P
+                       ELSE
+                           MOVE    TBL01-IMG-LEN (TBL01-IDX) TO  L
+                           MOVE    TBL01-IMG (TBL01-IDX) 
+                                               TO      POT1-REC (P:L)
+                           ADD     L           TO      P
+
+                           MOVE    "' loading='lazy' alt=''><br><br>"
+                                               TO      POT1-REC (P:32)
+                           ADD     32          TO      P
+                       END-IF
+                     END-IF
+                   END-IF
+
+                   MOVE    WK-TITLE-LEN TO     L
+                   MOVE    WK-TITLE    TO      POT1-REC (P:L)
+                   ADD     L           TO      P
+
+                   MOVE    "<br><br>"  TO      POT1-REC (P:8)
+                   ADD     8           TO      P
+
+                   MOVE    WK-ITEM6-LEN TO     L
+                   MOVE    WK-ITEM6    TO      POT1-REC (P:L)
+                   ADD     L           TO      P
+
+                   MOVE    "<br><br>"  TO      POT1-REC (P:8)
+                   ADD     8           TO      P
+
+                   MOVE    WK-ITEM4-LEN TO     L
+                   MOVE    WK-ITEM4    TO      POT1-REC (P:L)
+                   ADD     L           TO      P
+
+                   MOVE    "<br><br>"  TO      POT1-REC (P:8)
+                   ADD     8           TO      P
+
+                   MOVE    WK-ITEM5-LEN TO     L
+                   MOVE    WK-ITEM5    TO      POT1-REC (P:L)
+                   ADD     L           TO      P
+
+                   IF      WK-ITEM7 (1:1) NOT = SPACE
+
+                       MOVE    "<br><br>"  TO      POT1-REC (P:8)
+                       ADD     8           TO      P
+
+                       MOVE    "<a href='" TO      POT1-REC (P:9)
+                       ADD     9           TO      P
+
+                       MOVE    WK-ITEM7-LEN TO     L
+                       MOVE    WK-ITEM7    TO      POT1-REC (P:L)
+                       ADD     L           TO      P
+
+                       MOVE    "'>MinnanoAV.com" TO POT1-REC (P:15)
+                       ADD     15          TO      P
+                   END-IF
+
+                   MOVE    "<br><br>"  TO      POT1-REC (P:8)
+                   ADD     8           TO      P
+
+                   MOVE    WK-ITEM8-LEN TO     L
+                   MOVE    WK-ITEM8    TO      POT1-REC (P:L)
+
+                   WRITE   POT1-REC
+                   ADD     1           TO    WK-POT1-CNT
+
+                   GO  TO  S100-20-1
+           ELSE
+               CONTINUE
+           END-IF
+
       *    *** 31=YoutubeChannel
            IF      WK-FILE     =       "031"
                IF      WK-TITLE-A (1:1) NOT = SPACE
                    AND WK-ITEM3 (1:1) NOT = SPACE
-                   MOVE    "<a href='" TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "<a href='" TO      POT1-REC (1:)
+                   MOVE    10          TO      P
 
-                   MOVE    WK-TITLE-A  TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    WK-TITLE-A-LEN TO   L
+                   MOVE    WK-TITLE-A  TO      POT1-REC (P:L)
+                   ADD     L           TO      P
 
-                   MOVE    "'><br>" 
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "'><br>"    TO      POT1-REC (P:6)
+                   ADD     6           TO      P
 
-                   MOVE    '<img src="'
-                                           TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "<img src='" TO     POT1-REC (P:10)
+                   ADD     10          TO      P
 
-                   MOVE    WK-ITEM3 (1:WK-ITEM3-LEN) TO  POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    WK-ITEM3-LEN TO     L
+                   MOVE    WK-ITEM3    TO      POT1-REC (P:L)
+                   ADD     L           TO      P
 
-                   MOVE    '" loading="lazy" alt=""'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "' loading='lazy' alt=''><br><br>"
+                                       TO      POT1-REC (P:32)
+                   ADD     32          TO      P
 
-                   MOVE    '><br><br>'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    WK-TITLE-LEN TO     L
+                   MOVE    WK-TITLE    TO      POT1-REC (P:L)
+                   ADD     L           TO      P
 
-                   MOVE    WK-TITLE    TO      POT1-REC
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
 
@@ -1827,83 +2772,88 @@
            IF      WK-FILE     =       "021" OR "022"
                                     OR "025" OR "030"
                                     OR "050"
-                   MOVE    "<a href='" TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "<a href='" TO      POT1-REC (1:)
+                   MOVE    10          TO      P
 
-                   MOVE    WK-TITLE-A  TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
+                   MOVE    WK-TITLE-A-LEN TO   L
+                   MOVE    WK-TITLE-A  TO      POT1-REC (P:L)
+                   ADD     L           TO      P
       *    *** 50=MissAV
       *    *** 単体の?filters=individualをつける
       *    *** すでに単体?filters=individual がある時、並び替え：総視聴回数
       *    *** &sort=views をつける
                    IF      WK-FILE     =       "050"
                        AND WK-TITLE-A (1:17) NOT = "file:///C:/Users/"
+                       AND WK-TITLE-A (1:05) NOT = "index"
+                       AND WK-TITLE-A (1:06) NOT = " index"
                        AND WK-TITLE-A (1:27) NOT = 
                            "https://www.minnano-av.com/"
+                       AND SW-MISSAV = "N"
 
                        IF  WK-TITLE-A (WK-TITLE-A-LEN - 18:19)
                          = "?filters=individual"
                            MOVE    "&sort=views"
-                                               TO      POT1-REC
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
+                                               TO      POT1-REC (P:11)
+                           ADD     11          TO      P
                        ELSE
                            MOVE    "?filters=individual&sort=views"
-                                               TO      POT1-REC
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
+                                               TO      POT1-REC (P:30)
+                           ADD     30          TO      P
                        END-IF
                    END-IF
 
-                   MOVE    "'><br>" 
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+      *             IF  WK-ITEM3 = "OF "
+      *               MOVE    "'><br>" 
+      *                                 TO      POT1-REC
+      *             ELSE
+                     MOVE    "'>"      TO      POT1-REC (P:2)
+                     ADD     2         TO      P
+      *             END-IF
 
       *    *** IF SW-SEARCH = "Y" の時は、
-      *    *** C:\Users\koko\OneDrive\ドキュメント\HTML\YouTube汎用\IMAGE に
+      *    *** C:/Users/koko/OneDrive/ドキュメント/HTML/YouTube汎用/IMAGE に
       *    *** 女優名.JPG が指定されているか、
       *    *** TEST54.PIN2 に女優名,女優画像(dmmの画像アドレスをコピー),...
       *    ***  が指定されている
       *    *** 女優画像 はimageに指定しなくても可とする
       *    *** 
                    IF      SW-SEARCH   =       "Y"
-                       MOVE    '<img src="'
-                                           TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
+                       MOVE    "<img src='" TO     POT1-REC (P:10)
+                       ADD     10           TO     P
 
                        IF      TBL01-IMG (TBL01-IDX) = SPACE
-                           MOVE    "image\"    TO      POT1-REC
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
+                         IF  WK-ACCEPT1 = "S"
+                           IF  WK-FILE = "050"
+                             MOVE    "image70/"  TO      POT1-REC (P:8)
+                             ADD     8           TO      P
+                           ELSE
+      *    *** WK-FILE=62 の時、5:1 に A,M 等セット
+                             MOVE    "image  /"  TO      POT1-REC (P:8)
+                             ADD     8           TO      P
+                             MOVE    SW-YOUTUBE  TO      POT1-REC
+                                                        (P - 3:2)
+                           END-IF
+                         ELSE
+                           MOVE    "image/"    TO      POT1-REC (P:6)
+                           ADD     6           TO      P
+                         END-IF
+                           MOVE    K2          TO      L
+                           MOVE    WK-TITLE (1:K2) TO  POT1-REC (P:L)
+                           ADD     L           TO      P
 
-                           MOVE    WK-TITLE (1:K2) TO  POT1-REC
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
-
-                           MOVE    '.jpg" loading="lazy" alt=""'
-                                               TO      POT1-REC
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
+                           MOVE   ".jpg' loading='lazy' alt=''><br><br>"
+                                               TO      POT1-REC (P:36)
+                           ADD     36          TO      P
                        ELSE
-                           MOVE    TBL01-IMG (TBL01-IDX) TO  POT1-REC
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
+                           MOVE    TBL01-IMG-LEN (TBL01-IDX) TO L
+                           MOVE    TBL01-IMG (TBL01-IDX)
+                                               TO      POT1-REC (P:L)
+                           ADD     L           TO      P
 
-                           MOVE    '" loading="lazy" alt=""'
-                                               TO      POT1-REC
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
-                       END-IF
-
-                       MOVE    '><br><br>'
-                                           TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
+                           MOVE    "' loading='lazy' alt=''><br><br>"
+                                               TO      POT1-REC (P:32)
+                           ADD     32          TO      P
+                      END-IF
                    END-IF
 
       *    *** 21=XVI,25=XVI2,30=XVIS
@@ -1915,72 +2865,75 @@
                        IF      WK-ITEM3    =       "OF "
                                CONTINUE
                        ELSE
-                               MOVE    WK-TITLE    TO      POT1-REC
-                               WRITE   POT1-REC
-                               ADD     1           TO      WK-POT1-CNT
+                               MOVE    WK-TITLE-LEN TO    L
+                               MOVE    WK-TITLE    TO     POT1-REC (P:L)
+                               ADD     L           TO     P
 
-                               MOVE    '<br>'      TO      POT1-REC
-                               WRITE   POT1-REC
-                               ADD     1           TO      WK-POT1-CNT
+                               MOVE    "<br><br>"  TO     POT1-REC (P:8)
+                               ADD     8           TO     P
                        END-IF
                    END-IF
 
                    EVALUATE TRUE
       *    *** 22=DMM
                        WHEN WK-FILE   = "022"
-                           MOVE    WK-TITLE    TO      POT1-REC
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
+                           MOVE    WK-TITLE-LEN TO     L
+                           MOVE    WK-TITLE    TO      POT1-REC (P:L)
+                           ADD     L           TO      P
 
-                           MOVE    '<br>'      TO      POT1-REC
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
+                           MOVE    "<br><br>"  TO      POT1-REC (P:8)
+                           ADD     8           TO      P
       *    *** 21=XVI,25=XVI2,30=XVIS
       *    *** 50=MissAV
                        WHEN ( WK-FILE   = "021"
                                        OR "025" OR "030" 
                                        OR "050")
                         AND WK-ITEM3  = "OF"
-                           MOVE    WK-TITLE    TO      POT1-REC
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
+
+                           MOVE    WK-TITLE-LEN TO     L
+                           MOVE    WK-TITLE    TO      POT1-REC (P:L)
+                           ADD     L           TO      P
 
                            IF      WK-FILE     =       "025"
-                               MOVE    '<br>'      TO      POT1-REC
-                               WRITE   POT1-REC
-                               ADD     1           TO      WK-POT1-CNT
+                               MOVE    "<br>"      TO     POT1-REC (P:4)
+                               ADD     4           TO      P
 
                                MOVE    NUMVAL (WK-ITEM4) TO WK-SU
-                               WRITE   POT1-REC    FROM    WK-SU
-                               ADD     1           TO      WK-POT1-CNT
+                               MOVE    WK-SU       TO    POT1-REC (P:11)
+                               ADD     11          TO      P
                            END-IF
 
-                           MOVE    '<br>'      TO      POT1-REC
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
+                           MOVE    "<br><br>"  TO      POT1-REC (P:8)
+                           ADD     8           TO      P
                        WHEN WK-TITLE-A (1:27) = 
                             "https://www.xvideos.com/?k="
-                           MOVE    "SEARCH"    TO      POT1-REC
+                           MOVE    "SEARCH"    TO      POT1-REC (P:6)
+                           ADD     6           TO      P
                        WHEN WK-TITLE-A (1:31) = 
                             "https://www.xvideos.com/models/"
-                           MOVE    "MODELS"    TO      POT1-REC
+                           MOVE    "MODELS"    TO      POT1-REC (P:6)
+                           ADD     6           TO      P
                        WHEN WK-TITLE-A (1:33) = 
                             "https://www.xvideos.com/pornstars"
-                           MOVE    "PORNSTARS" TO      POT1-REC
+                           MOVE    "PORNSTARS" TO      POT1-REC (P:9)
+                           ADD     9           TO      P
       *    *** https://www.xvideos.com/model-channels/gina-gerson =>
       *    *** https://www.xvideos.com/pornstar-channels/gina-gerson
       *    *** に変換してる
                        WHEN WK-TITLE-A (1:34) = 
                             "https://www.xvideos.com/model-channels/"
-                           MOVE    "MODEL-CHANNELS" TO      POT1-REC
+                           MOVE    "MODEL-CHANNELS" TO POT1-REC (P:14)
+                           ADD     14          TO      P
+                       WHEN SW-MISSAV = "N"
+                           CONTINUE
+      *    *** この下の処理不明、不具合出たら修正する
                        WHEN OTHER
-                           MOVE    WK-TITLE-A (25:30) TO POT1-REC
+                           MOVE    WK-TITLE-A (25:30) TO POT1-REC (P:30)
+                           ADD     30          TO      P
                    END-EVALUATE
-      *             WRITE   POT1-REC
-      *             ADD     1           TO      WK-POT1-CNT
 
-                   MOVE    "</a>" 
-                                       TO      POT1-REC
+                   MOVE    "</a>"      TO      POT1-REC (P:4)
+
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
 
@@ -1994,7 +2947,7 @@
       *    *** 女性、男性
            IF      WK-TITLE    =       X"E5A5B3E680A7"
                                     OR X"E794B7E680A7"
-                   MOVE    WK-TITLE    TO      POT1-REC
+                   MOVE    WK-TITLE    TO      POT1-REC (1:)
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
                    GO  TO  S100-40
@@ -2069,7 +3022,9 @@
       *    *** 62=ＭｉｓｓＡＶ 動画サムネイル拡大
                                     OR "062"
       *    *** 65 みんなのAV.com 検索結果 画像拡大
+      *    *** 66 MissAV 女優リスト ランク順
                                     OR "065"
+                                    OR "066"
                    GO  TO  S100-30
            END-IF
 
@@ -2079,16 +3034,16 @@
       *    *** 18=XVI 国別
            IF      WK-FILE     =       "018"
                    MOVE    "<a href='https://www.xvideos.com/?k="
-                               TO      POT1-REC
+                                       TO      POT1-REC (1:)
+                   MOVE    37          TO      P
            ELSE
       *    *** YouTube %23=#
       *    *** %23=# やめる
                    MOVE
            "<a href='https://www.youtube.com/results?search_query="
-                               TO      POT1-REC
+                                       TO      POT1-REC (1:)
+                   MOVE    55          TO      P
            END-IF
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
 
       *    *** 21=XVI,22=DMM,25=XVI2,30=XVIS
       *    *** 50=MissAV
@@ -2098,84 +3053,86 @@
                    MOVE    K2          TO      WK-TITLE-LEN
            END-IF
 
-           MOVE    WK-TITLE-LEN TO     WDE03-BUF1-LEN
-           CALL    "DECODE03"  USING   WK-TITLE
-                                       WDE03-BUF1-LEN
-                                       WDE03-BUF2
+      *    *** % セット止める
+      *     MOVE    WK-TITLE-LEN TO     WDE03-BUF1-LEN
+      *     CALL    "DECODE03"  USING   WK-TITLE
+      *                                 WDE03-BUF1-LEN
+      *                                 WDE03-BUF2
 
-           MOVE    SPACE       TO      POT1-REC
-           MOVE    ZERO        TO      J2
+      *     MOVE    SPACE       TO      POT1-REC
+      *     MOVE    ZERO        TO      J2
 
-           PERFORM VARYING J FROM 1 BY 1
-                   UNTIL J > WK-TITLE-LEN
+      *     PERFORM VARYING J FROM 1 BY 1
+      *             UNTIL J > WK-TITLE-LEN
 
-               EVALUATE TRUE
-                   WHEN WK-TITLE (J:1) = SPACE
-                       ADD     1           TO      J2
-                       MOVE    "+"         TO      POT1-REC (J2:1)
+      *         EVALUATE TRUE
+      *             WHEN WK-TITLE (J:1) = SPACE
+      *                 ADD     1           TO      J2
+      *                 MOVE    "+"         TO      POT1-REC (J2:1)
 
       *    *** & はセットしない
-                   WHEN WK-TITLE (J:1) = "&"
-                       CONTINUE
+      *             WHEN WK-TITLE (J:1) = "&"
+      *                 CONTINUE
 
-                   WHEN WK-TITLE (J:1) = "#" OR "$" OR "%" OR "&" OR "'"
-                       OR "=" OR "|" OR "^" OR "\" 
-                 OR "@" OR "[" OR ";" OR ":" OR "]" OR "." OR "/" 
-                       OR "`" OR "{" OR "+" OR "}" OR "?" 
-                       ADD     1           TO      J2
-                       MOVE    "%"         TO      POT1-REC (J2:1)
-                       ADD     1           TO      J2
-                       MOVE    WDE03-BUF2-L (J) TO POT1-REC (J2:1)
-                       ADD     1           TO      J2
-                       MOVE    WDE03-BUF2-R (J) TO POT1-REC (J2:1)
+      *             WHEN WK-TITLE (J:1) = "#" OR "$" OR "%" OR "&" OR "'"
+      *                 OR "=" OR "|" OR "^" OR "\" 
+      *           OR "@" OR "[" OR ";" OR ":" OR "]" OR "." OR "/" 
+      *                 OR "`" OR "{" OR "+" OR "}" OR "?" 
+      *                 OR '"' OR "<" OR ">"
+      *                 ADD     1           TO      J2
+      *                 MOVE    "%"         TO      POT1-REC (J2:1)
+      *                 ADD     1           TO      J2
+      *                 MOVE    WDE03-BUF2-L (J) TO POT1-REC (J2:1)
+      *                 ADD     1           TO      J2
+      *                 MOVE    WDE03-BUF2-R (J) TO POT1-REC (J2:1)
 
       *    *** 1ﾊﾞｲﾄ記号、英字、数字、ｶﾀｶﾅ そのままセット
-                   WHEN  ( WK-TITLE (J:1) >= "!" 
-                       AND WK-TITLE (J:1) <= "~" )
-                      OR ( WK-TITLE (J:1) >= "｡"
-                       AND WK-TITLE (J:1) <= "ﾟ" )
-                       ADD     1           TO      J2
-                       MOVE    WK-TITLE (J:1) TO   POT1-REC (J2:1)
+      *             WHEN  ( WK-TITLE (J:1) >= "!" 
+      *                 AND WK-TITLE (J:1) <= "~" )
+      *                OR ( WK-TITLE (J:1) >= "｡"
+      *                 AND WK-TITLE (J:1) <= "ﾟ" )
+      *                 ADD     1           TO      J2
+      *                 MOVE    WK-TITLE (J:1) TO   POT1-REC (J2:1)
 
       *    *** 3文字一度に変換 UTF8 ３文字体系のみ対応
-                   WHEN OTHER
-                       ADD     1           TO      J2
-                       MOVE    "%"         TO      POT1-REC (J2:1)
-                       ADD     1           TO      J2
-                       MOVE    WDE03-BUF2-L (J) TO POT1-REC (J2:1)
-                       ADD     1           TO      J2
-                       MOVE    WDE03-BUF2-R (J) TO POT1-REC (J2:1)
+      *             WHEN OTHER
+      *                 ADD     1           TO      J2
+      *                 MOVE    "%"         TO      POT1-REC (J2:1)
+      *                 ADD     1           TO      J2
+      *                 MOVE    WDE03-BUF2-L (J) TO POT1-REC (J2:1)
+      *                 ADD     1           TO      J2
+      *                 MOVE    WDE03-BUF2-R (J) TO POT1-REC (J2:1)
 
-                       ADD     1           TO      J
-                       ADD     1           TO      J2
-                       MOVE    "%"         TO      POT1-REC (J2:1)
-                       ADD     1           TO      J2
-                       MOVE    WDE03-BUF2-L (J) TO POT1-REC (J2:1)
-                       ADD     1           TO      J2
-                       MOVE    WDE03-BUF2-R (J) TO POT1-REC (J2:1)
+      *                 ADD     1           TO      J
+      *                 ADD     1           TO      J2
+      *                 MOVE    "%"         TO      POT1-REC (J2:1)
+      *                 ADD     1           TO      J2
+      *                 MOVE    WDE03-BUF2-L (J) TO POT1-REC (J2:1)
+      *                 ADD     1           TO      J2
+      *                 MOVE    WDE03-BUF2-R (J) TO POT1-REC (J2:1)
 
-                       ADD     1           TO      J
-                       ADD     1           TO      J2
-                       MOVE    "%"         TO      POT1-REC (J2:1)
-                       ADD     1           TO      J2
-                       MOVE    WDE03-BUF2-L (J) TO POT1-REC (J2:1)
-                       ADD     1           TO      J2
-                       MOVE    WDE03-BUF2-R (J) TO POT1-REC (J2:1)
-               END-EVALUATE
- 
-               IF      J2          >       500
-                       DISPLAY WK-PGM-NAME "WK-PIN1-CNT2=" WK-PIN1-CNT2
-                               " WK-TITLE-LEN ERROR=" WK-TITLE-LEN
-                               " J2=" J2 " S100-20"
-                       STOP    RUN
-               ELSE
+      *                 ADD     1           TO      J
+      *                 ADD     1           TO      J2
+      *                 MOVE    "%"         TO      POT1-REC (J2:1)
+      *                 ADD     1           TO      J2
+      *                 MOVE    WDE03-BUF2-L (J) TO POT1-REC (J2:1)
+      *                 ADD     1           TO      J2
+      *                 MOVE    WDE03-BUF2-R (J) TO POT1-REC (J2:1)
+      *         END-EVALUATE
+
+      *         IF      J2          >       500
+      *                 DISPLAY WK-PGM-NAME "WK-PIN1-CNT2=" WK-PIN1-CNT2
+      *                         " WK-TITLE-LEN ERROR=" WK-TITLE-LEN
+      *                         " J2=" J2 " S100-20"
+      *                 STOP    RUN
+      *         ELSE
       *    *** キーワード ２０文字までとする
       *                     IF      J2          >=      60
       *                             MOVE    WK-TITLE-A-LEN TO   J
       *                     END-IF
-                       CONTINUE
-               END-IF
-           END-PERFORM
+      *                 CONTINUE
+      *         END-IF
+      *     END-PERFORM
 
 
 
@@ -2185,6 +3142,7 @@
 
            PERFORM VARYING J FROM 1 BY 1
                    UNTIL J > WK-TITLE-LEN
+                     OR J2 >= 200
 
                EVALUATE TRUE
       *    *** SPACE,記号 はセットしない
@@ -2216,7 +3174,7 @@
 
                END-EVALUATE
  
-               IF      J2          >=      400
+               IF      J2          >       200
                        DISPLAY WK-PGM-NAME "WK-PIN1-CNT2=" WK-PIN1-CNT2
                                " WK-TITLE-LEN ERROR=" WK-TITLE-LEN
                                " J2=" J2 " S100-20-KENSAKU2"
@@ -2225,19 +3183,17 @@
                        CONTINUE
                END-IF
            END-PERFORM
+           MOVE    J2          TO      WK-KENSAKU2-LEN
 
            .
        S100-21.
-      *     MOVE    WK-TITLE    TO      POT1-REC
 
-           WRITE   POT1-REC
-           MOVE    POT1-REC    TO      WK-KENSAKU
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    WK-TITLE-LEN TO     L
+           MOVE    WK-TITLE    TO      POT1-REC (P:L)
+           ADD     L           TO      P
 
-           MOVE    "'><br>" 
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    "'>"        TO      POT1-REC (P:2)
+           ADD     2           TO      P
 
       *    *** 15=アイドル大図鑑 名前順、グループ順
       *    *** FILE=15 WK-ITEM3=IMG
@@ -2246,25 +3202,16 @@
                    IF  WK-ITEM3 (1:1) =    SPACE
                        CONTINUE
                    ELSE
-                       MOVE    '<img src="'
-                                           TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
+                       MOVE    "<img src='" TO     POT1-REC (P:10)
+                       ADD     10          TO      P
 
-                       MOVE    WK-ITEM3 (1:WK-ITEM3-LEN)
-                                           TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
+                       MOVE    WK-ITEM3-LEN TO     L
+                       MOVE    WK-ITEM3    TO      POT1-REC (P:L)
+                       ADD     L           TO      P
 
-                       MOVE    '" loading="lazy" alt="">'
-                                           TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
-
-                       MOVE    '<br><br>'
-                                       TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
+                       MOVE    "' loading='lazy' alt=''><br><br>"
+                                           TO      POT1-REC (P:32)
+                       ADD     32          TO      P
                        GO  TO  S100-21-10
                    END-IF
                ELSE
@@ -2281,114 +3228,145 @@
                IF      WK-ITEM3    =       SPACE
                        CONTINUE
                ELSE
-                   MOVE    '<img src="'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "<img src='" TO     POT1-REC (P:10)
+                   ADD     10          TO      P
 
-                   MOVE    WK-ITEM3    TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    WK-ITEM3-LEN TO     L
+                   MOVE    WK-ITEM3    TO      POT1-REC (P:L)
+                   ADD     L           TO      P
 
-                   MOVE    '" loading="lazy" alt="">'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-                   MOVE    '<br><br>'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "' loading='lazy' alt=''><br><br>"
+                                       TO      POT1-REC (P:32)
+                   ADD     32          TO      P
                    GO  TO  S100-21-10
                END-IF
            END-IF
 
-      *    *** FILE=64 音韓、女性韓国アイドルグループ,WK-TITLE-A=IMG
-      *    *** 
+      *    *** 64=音韓、女性韓国アイドルグループ,WK-TITLE-A=IMG
            IF      WK-FILE     =       "064"
 
+                   IF      WK-ITEM3 (1:1) NOT = SPACE
       *    *** WK-ITEM3 順位
-                   MOVE    WK-ITEM3    TO      WK-JYUNI1
-                   MOVE    WK-JYUNI    TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                           MOVE    WK-ITEM3    TO      WK-JYUNI1
+                           MOVE    WK-JYUNI    TO      POT1-REC (P:13)
+                           ADD     13          TO      P
 
-                   MOVE    '<br><br>'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                           MOVE    "<br><br>"  TO      POT1-REC (P:8)
+                           ADD     8           TO      P
+                   END-IF
 
-                   MOVE    '<img src="'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+      *    *** WK-TITLE-A = IMG 入れてたを止め、TEST54.PIN2 からの
+      *    *** セットに変える
+                   IF      WK-TITLE-A (1:1) NOT = SPACE
 
-                   MOVE    WK-TITLE-A  TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                       MOVE    "<img src='" TO     POT1-REC (P:10)
+                       ADD     10          TO      P
 
-                   MOVE    '" loading="lazy" alt="">'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                       MOVE    WK-TITLE-A-LEN TO   L
+                       MOVE    WK-TITLE-A    TO    POT1-REC (P:L)
+                       ADD     L           TO      P
 
-                   MOVE    '<br><br>'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                       MOVE    "' loading='lazy' alt=''><br><br>"
+                                           TO      POT1-REC (P:32)
+                       ADD     32          TO      P
+                   ELSE
+                     IF      SW-SEARCH   =       "Y"
+                       MOVE    "<img src='" TO      POT1-REC (P:10)
+                       ADD     10           TO      P
+
+                       IF      TBL01-IMG (TBL01-IDX) = SPACE
+                           MOVE    "image/"    TO      POT1-REC (P:6)
+                           ADD     6           TO      P
+
+                           MOVE    K2          TO      L
+                           MOVE    WK-TITLE (1:K2) TO  POT1-REC (P:L)
+                           ADD     L           TO      P
+
+                           MOVE   ".jpg' loading='lazy' alt=''><br><br>"
+                                               TO      POT1-REC (P:27)
+                           ADD     36          TO      P
+                       ELSE
+                           MOVE    TBL01-IMG-LEN (TBL01-IDX) TO  L
+                           MOVE    TBL01-IMG (TBL01-IDX) 
+                                               TO      POT1-REC (P:L)
+                           ADD     L           TO      P
+
+                           MOVE    "' loading='lazy' alt=''><br><br>"
+                                               TO      POT1-REC (P:32)
+                           ADD     32          TO      P
+                       END-IF
+                     END-IF
+                   END-IF
+
                    GO  TO  S100-21-10
            END-IF
 
-      *    *** IMG データ声優は//YouTube声優/image\から、全部画像が登録
+      *    *** 67=美韓、韓国女優
+           IF      WK-FILE     =       "067"
+
+                   IF      WK-ITEM3 (1:1) NOT = SPACE
+      *    *** WK-ITEM3 順位
+                           MOVE    WK-ITEM3    TO      WK-JYUNI1
+                           MOVE    WK-JYUNI    TO      POT1-REC (P:13)
+                           ADD     13          TO      P
+
+                           MOVE    "<br><br>"  TO      POT1-REC (P:8)
+                           ADD     8           TO      P
+                   END-IF
+
+                   MOVE    "<img src='" TO     POT1-REC (P:10)
+                   ADD     10          TO      P
+
+                   MOVE    WK-TITLE-A-LEN TO   L
+                   MOVE    WK-TITLE-A  TO      POT1-REC (P:L)
+                   ADD     L           TO      P
+
+                   MOVE    "' loading='lazy' alt=''><br><br>"
+                                       TO      POT1-REC (P:32)
+                   ADD     32          TO      P
+
+                   GO  TO  S100-21-10
+           END-IF
+
+      *    *** IMG データ声優は//YouTube声優/image/から、全部画像が登録
       *    *** されている事としてhtml作成する
       *    *** 女優データは//YouTube汎用/image から
 
       *    *** 52=NETFLIX
            IF      WK-FILE     =       "052"
                    IF       WK-JYAPARI-CNT =       1
-                           MOVE    '<img src="../YouTube'
-                                               TO      POT1-REC
-      *    *** 声優
-                           MOVE    X'E5A3B0E584AA'
-                                               TO      POT1-REC (21:6)
-                           MOVE    '/image\'
-                                               TO      POT1-REC (27:7)
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
-
-                           MOVE    WK-TITLE (1:K2) TO  POT1-REC
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
-
-                           MOVE    '.jpg" loading="lazy" alt="">'
-                                       TO      POT1-REC
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
-                   ELSE
-      *                     MOVE    '<img src="image\'
+      *                     MOVE    "<img src='../YouTube"
       *                                         TO      POT1-REC
-                           MOVE    '<img src="'
-                                               TO      POT1-REC
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
+      *    *** 声優
+      *                     MOVE    X"E5A3B0E584AA"
+      *                                         TO      POT1-REC (21:6)
+      *                     MOVE    "/image/"
+      *    *** 声優の画像データスマホでフォルダー間読み込め無いため、
+      *    *** YouTube汎用/image にもコピーした
+                           MOVE    "<img src='image/"
+                                               TO      POT1-REC (P:16)
+                           ADD     16          TO      P
+
+                           MOVE    WK-TITLE-LEN TO     L
+                           MOVE    WK-TITLE    TO      POT1-REC (P:L)
+                           ADD     L           TO      P
+
+                           MOVE   ".jpg' loading='lazy' alt=''><br><br>"
+                                               TO      POT1-REC (P:36)
+                           ADD     36          TO      P
+                   ELSE
+                           MOVE    "<img src='" TO     POT1-REC (P:10)
+                           ADD     10          TO      P
+
       *    *** 52=NETFLIX の時、女優はTEST53.NETFLIX.PIN1 でIMGセットすること
-                           MOVE    WK-ITEM3    TO      POT1-REC
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
+                           MOVE    WK-ITEM3-LEN TO     L
+                           MOVE    WK-ITEM3    TO      POT1-REC (P:L)
+                           ADD     L           TO      P
 
-      *                     MOVE    WK-TITLE (1:K2) TO  POT1-REC
-
-      *                     MOVE    '.jpg" loading="lazy" alt="">'
-                           MOVE    '" loading="lazy" alt="">'
-                                               TO      POT1-REC
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
+                           MOVE    "' loading='lazy' alt=''><br><br>"
+                                               TO      POT1-REC (P:32)
+                           ADD     32          TO      P
                    END-IF
-
-                   MOVE    '<br><br>'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
                    GO  TO  S100-21-10
            END-IF
 
@@ -2398,45 +3376,33 @@
                IF      WK-FILE     =       "021" OR "022"
                                         OR "025" OR "030"
                                         OR "050"
+
                    CONTINUE
                ELSE
                  IF      TBL01-IMG (TBL01-IDX) = SPACE
-                   MOVE    '<img src="image\'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "<img src='image/"
+                                       TO      POT1-REC (P:16)
+                   ADD     16          TO      P
 
-                   MOVE    WK-TITLE (1:K2) TO  POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    WK-TITLE-LEN TO     L
+                   MOVE    WK-TITLE     TO     POT1-REC (P:L)
+                   ADD     L           TO      P
 
-                   MOVE    '.jpg" loading="lazy" alt="">'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-                   MOVE    '<br><br>'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    ".jpg' loading='lazy' alt=''><br><br>"
+                                       TO      POT1-REC (P:36)
+                   ADD     36          TO      P
                  ELSE
-                       MOVE    '<img src="'
-                                           TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
-                       MOVE    TBL01-IMG (TBL01-IDX) TO  POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
+                       MOVE    "<img src='"
+                                           TO      POT1-REC (P:10)
+                       ADD     10          TO      P
 
-                       MOVE    '" loading="lazy" alt=""'
-                                           TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
+                       MOVE    TBL01-IMG-LEN (TBL01-IDX) TO L
+                       MOVE    TBL01-IMG (TBL01-IDX) TO  POT1-REC (P:L)
+                       ADD     L           TO      P
 
-                       MOVE    '><br><br>'
-                                           TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
+                       MOVE    "' loading='lazy' alt=''><br><br>"
+                                           TO      POT1-REC (P:32)
+                       ADD     32          TO      P
                  END-IF
                END-IF
            END-IF
@@ -2449,22 +3415,29 @@
            IF      WK-FILE     =       "021" OR "022"
                                     OR "025" OR "030"
                                     OR "050"
-                   MOVE    "YouTube"   TO      POT1-REC
+                   MOVE    "YouTube"   TO      POT1-REC (P:7)
+                   ADD     7           TO      P
            ELSE
                    IF      WK-ITEM4 (1:3) =     "<b>"
-                           MOVE    "<b>"       TO      POT1-REC (1:3)
-                           MOVE    WK-TITLE (1:WK-TITLE-LEN) 
-                                               TO      POT1-REC (4:)
-                           MOVE    "</b>"      TO      POT1-REC 
-                                                    (4 + WK-TITLE-LEN:4)
+                        OR WK-ITEM5 (1:3) =     "<b>"
+                           MOVE    "<b>"       TO      POT1-REC (P:3)
+                           ADD     3           TO      P
+
+                           MOVE    WK-TITLE-LEN TO     L
+                           MOVE    WK-TITLE    TO      POT1-REC (P:L)
+                           ADD     L           TO      P
+
+                           MOVE    "</b>"      TO      POT1-REC (P:4)
+                           ADD     4           TO      P
                    ELSE
-                           MOVE    WK-TITLE    TO      POT1-REC
+                           MOVE    WK-TITLE-LEN TO     L
+                           MOVE    WK-TITLE    TO      POT1-REC (P:L)
+                           ADD     L           TO      P
                    END-IF
            END-IF
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
 
-           MOVE    "<br></a>"  TO      POT1-REC
+           MOVE    "<br></a>"  TO      POT1-REC (P:8)
+
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
@@ -2480,24 +3453,23 @@
                    GO  TO  S100-20-20
            ELSE
                    MOVE    "<a href='https://www.youtube.com/hashtag/"
-                               TO      POT1-REC
+                                       TO      POT1-REC (1:)
+                   MOVE    42          TO      P
            END-IF
 
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    WK-KENSAKU2-LEN TO  L
+           MOVE    WK-KENSAKU2 TO      POT1-REC (P:L)
+           ADD     L           TO      P
 
-           WRITE   POT1-REC    FROM    WK-KENSAKU2
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    "'><br>#"   TO      POT1-REC (P:7)
+           ADD     7           TO      P
 
-           MOVE    "'><br>#"   TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    WK-TITLE-LEN TO     L
+           MOVE    WK-TITLE    TO      POT1-REC (P:L)
+           ADD     L           TO      P
 
-           MOVE    WK-TITLE    TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    "</a>"      TO      POT1-REC (P:4)
 
-           MOVE    "</a>"      TO      POT1-REC
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
@@ -2537,6 +3509,9 @@
       *    *** 47=中国系アーティスト一覧
       *    *** 48=中国系アーティスト２一覧
       *    *** 49=中国系アーティスト３一覧
+      *    *** 63=昭和アイドル
+      *    *** 64=音韓、女性韓国アイドルグループ
+      *    *** 67=美韓、韓国女優
            IF      WK-FILE     =       "001" OR "002" OR "003" OR "004"
                                     OR "005" OR "006" OR "008"
                                     OR "010" OR "011" OR "012"
@@ -2546,21 +3521,23 @@
                                     OR "039" OR "040" OR "041" OR "042"
                                     OR "043" OR "044" OR "045" OR "046"
                                     OR "047" OR "048" OR "049"
+                                    OR "063" OR "064"
+                                    OR "067"
+
                    MOVE   "<a href='https://music.youtube.com/search?q="
-                                       TO      POT1-REC
+                                       TO      POT1-REC (1:)
+                   MOVE    45          TO      P
 
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-                   WRITE   POT1-REC    FROM    WK-KENSAKU2
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    WK-KENSAKU2-LEN TO  L
+                   MOVE    WK-KENSAKU2 TO      POT1-REC (P:L)
+                   ADD     L           TO      P
 
                    MOVE    "'><br><br>YouTube Music"
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                                       TO      POT1-REC (P:23)
+                   ADD     23          TO      P
 
-                   MOVE    "</a>"      TO      POT1-REC
+                   MOVE    "</a>"      TO      POT1-REC (P:4)
+
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
            END-IF
@@ -2569,7 +3546,7 @@
 
            .
        S100-20-20.
-           IF      SW-YOUTUBE  =       "Y"
+           IF      SW-YOUTUBE1  =       "Y"
                    GO  TO  S100-22
            END-IF
 
@@ -2597,59 +3574,52 @@
       *    *** bilibili
                    MOVE
                    "<a href='https://search.bilibili.com/all?keyword="
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                                       TO      POT1-REC (1:)
+                   MOVE    50          TO      P
 
-                   MOVE    WK-KENSAKU  TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    WK-TITLE-LEN TO     L
+                   MOVE    WK-TITLE    TO      POT1-REC (P:L)
+                   ADD     L           TO      P
 
                    MOVE    "'><br><br>bilibili</a>" 
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                                       TO      POT1-REC (P:22)
+                   ADD     22          TO      P
 
       *    *** baidu
                    MOVE
                    "<a href='https://m.baidu.com/from=844b/s?word="
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                                       TO      POT1-REC (P:47)
+                   ADD     47          TO      P
 
-                   MOVE    WK-KENSAKU  TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    WK-TITLE-LEN TO     L
+                   MOVE    WK-TITLE    TO      POT1-REC (P:L)
+                   ADD     L           TO      P
 
       *    *** 歌曲
                    MOVE    "%E6%AD%8C%E6%9B%B2"
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                                       TO      POT1-REC (P:18)
+                   ADD     18          TO      P
 
                    MOVE    "'><br><br>baidu</a>"
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                                       TO      POT1-REC (P:19)
+                   ADD     19          TO      P
 
+                   GO  TO  S100-21-20
            END-IF
 
       *    *** x
 
            MOVE    "<a href='https://x.com/search?q="
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+                               TO      POT1-REC (1:)
+           MOVE    33          TO      P
 
-           WRITE   POT1-REC    FROM    WK-KENSAKU
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    WK-TITLE-LEN TO     L
+           MOVE    WK-TITLE    TO      POT1-REC (P:L)
+           ADD     L           TO      P
 
-           MOVE    "'><br><br>x"
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    "'><br><br>X</a>" 
+                               TO      POT1-REC (P:15)
 
-           MOVE    "</a>"  TO      POT1-REC
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
@@ -2657,19 +3627,16 @@
 
            MOVE
          "<a href='https://www.instagram.com/explore/search/keyword/?q="
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+                               TO      POT1-REC (1:)
+           MOVE    62          TO      P
 
-           WRITE   POT1-REC    FROM    WK-KENSAKU
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    WK-TITLE-LEN TO     L
+           MOVE    WK-TITLE    TO      POT1-REC (P:L)
+           ADD     L           TO      P
 
-           MOVE    "'><br><br>instagram"
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    "'><br><br>instagram</a>"
+                               TO      POT1-REC (P:23)
 
-           MOVE    "</a>"  TO      POT1-REC
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
@@ -2677,35 +3644,35 @@
 
       *    *** google
            MOVE    "<a href='https://www.google.co.jp/search?q="
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+                               TO      POT1-REC (1:)
+           MOVE    44          TO      P
 
-      *     MOVE    WK-KENSAKU  TO      POT1-REC
-           MOVE    WK-TITLE    TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    WK-TITLE-LEN TO     L
+           MOVE    WK-TITLE    TO      POT1-REC (P:L)
+           ADD     L           TO      P
 
            MOVE    "'><br><br>google</a>"
-                               TO      POT1-REC
+                               TO      POT1-REC (P:20)
+
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
       *    *** wiki
            MOVE    "<a href='https://ja.wikipedia.org/wiki/"
                                TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    40          TO      P
 
-      *     MOVE    WK-KENSAKU  TO      POT1-REC
-           MOVE    WK-TITLE    TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    WK-TITLE-LEN TO     L
+           MOVE    WK-TITLE    TO      POT1-REC (P:L)
+           ADD     L           TO      P
 
            MOVE    "'><br><br>wiki</a>"
-                               TO      POT1-REC
+                               TO      POT1-REC (P:18)
+
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
+           .
+       S100-21-20.
 
       *    *** 07=日本の女性アイドル
       *    *** 11=芸能人・誕生日順　（女性・男性）
@@ -2724,16 +3691,16 @@
       *    *** netflix
                    MOVE
                    "<a href='https://www.netflix.com/search?q="
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                                       TO      POT1-REC (1:)
+                   MOVE    43          TO      P
 
-                   MOVE    WK-KENSAKU  TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    WK-TITLE-LEN TO     L
+                   MOVE    WK-TITLE    TO      POT1-REC (P:L)
+                   ADD     L           TO      P
 
                    MOVE    "'><br><br>netflix 1</a>"
-                                       TO      POT1-REC
+                                       TO      POT1-REC (P:23)
+
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
            END-IF
@@ -2743,18 +3710,16 @@
       *     IF      WK-FILE     =       "014"
       *         AND WK-ITEM4 (1:1) NOT = SPACE
       *    *** netflix
-      *             MOVE
-      *             "<a href='"
-      *                                 TO      POT1-REC
-      *             WRITE   POT1-REC
-      *             ADD     1           TO      WK-POT1-CNT
+      *             MOVE    "<a href='" TO      POT1-REC (1:)
+      *             MOVE    10          TO      P
 
-      *             MOVE    WK-ITEM4    TO      POT1-REC
-      *             WRITE   POT1-REC
-      *             ADD     1           TO      WK-POT1-CNT
+      *             MOVE    WK-ITEM4-LEN TO     L
+      *             MOVE    WK-ITEM4    TO      POT1-REC (P:L)
+      *             ADD     L           TO      P
 
       *             MOVE    "'><br><br>netflix 2</a>"
-      *                                 TO      POT1-REC
+      *                                 TO      POT1-REC (P:23)
+
       *             WRITE   POT1-REC
       *             ADD     1           TO      WK-POT1-CNT
       *     END-IF
@@ -2769,6 +3734,7 @@
       *    *** 17=日本の女優一覧
       *    *** 27=韓国女優
       *    *** 61=中国女優
+
            IF      WK-FILE     =       "007" OR "011" OR "012" OR "013"
                                     OR "014"
                                     OR "015" OR "016" OR "017" OR "027"
@@ -2782,16 +3748,16 @@
 
                    IF      WDE08-SEARCH =      "Y"
       *    *** netflix
-                           MOVE    "<a href='" TO      POT1-REC
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
+                           MOVE    "<a href='" TO      POT1-REC (1:)
+                           MOVE    10          TO      P
 
-                           MOVE    WDE08-NFADDR TO     POT1-REC
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
+                           MOVE    WDE08-NFADDR-LEN TO L
+                           MOVE    WDE08-NFADDR TO     POT1-REC (P:L)
+                           ADD     L           TO      P
 
                            MOVE    "'><br><br>netflix 2</a>"
-                                       TO      POT1-REC
+                                       TO      POT1-REC (P:23)
+
                            WRITE   POT1-REC
                            ADD     1           TO      WK-POT1-CNT
                    END-IF
@@ -2801,26 +3767,25 @@
            IF      WK-FILE     =       "014"
                AND WK-TITLE-A (1:1) NOT = SPACE
 
-                   MOVE    "<br><br>"  TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "<br><br>"  TO      POT1-REC (P:8)
+                   ADD     8           TO      P
 
       *    *** 誕生日
-                   MOVE    WK-TITLE-A  TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    WK-TITLE-A-LEN TO   L
+                   MOVE    WK-TITLE-A  TO      POT1-REC (P:L)
+                   ADD     L           TO      P
            END-IF
 
       *    *** 13=芸能人 名前順（女性・男性、女性、男性）
            IF      WK-FILE     =       "013"
 
-                   MOVE    '<br><br>'  TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "<br><br>"  TO      POT1-REC (P:8)
+                   ADD     8           TO      P
 
-                   MOVE    WK-TITLE-A  TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+      *    *** 誕生日<br>NN歳
+                   MOVE    WK-TITLE-A-LEN TO   L
+                   MOVE    WK-TITLE-A  TO      POT1-REC (P:L)
+                   ADD     L           TO      P
            END-IF
 
       *    *** 27=韓国女優
@@ -2829,17 +3794,16 @@
       *     IF      WK-FILE     =       "027"
       *         AND WK-TITLE-A NOT =   SPACE
       *    *** netflix
-      *             MOVE
-      *             "<a href='"         TO      POT1-REC
-      *             WRITE   POT1-REC
-      *             ADD     1           TO      WK-POT1-CNT
+      *             MOVE    "<a href='" TO      POT1-REC (1:)
+      *             MOVE    10          TO      P
 
-      *             MOVE    WK-TITLE-A TO      POT1-REC
-      *             WRITE   POT1-REC
-      *             ADD     1           TO      WK-POT1-CNT
+      *             MOVE    WK-TITLE-A-LEN TO   L
+      *             MOVE    WK-TITLE-A  TO      POT1-REC (P:L)
+      *             ADD     L           TO      P
 
       *             MOVE    "'><br><br>netflix 2</a>"
-      *                                 TO      POT1-REC
+      *                                 TO      POT1-REC (P:23)
+
       *             WRITE   POT1-REC
       *             ADD     1           TO      WK-POT1-CNT
       *     END-IF
@@ -2849,41 +3813,40 @@
       *    *** netflix
                    MOVE
                    "<a href='https://www.netflix.com/search?q="
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                                       TO      POT1-REC (1:)
+                   MOVE    43          TO      P
 
-                   MOVE    WK-KENSAKU  TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    WK-TITLE-LEN TO     L
+                   MOVE    WK-TITLE    TO      POT1-REC (P:L)
+                   ADD     L           TO      P
 
                    MOVE    "'><br><br>netflix 1</a>"
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                                       TO      POT1-REC (P:23)
 
                    IF      WK-TITLE-A (1:1) NOT = SPACE
       *    *** 伊藤美来,https://www.netflix.com/browse/m/person/40025430 ,,
       *    *** ID=40025430 等有り
 
-                           MOVE    "<a href='" TO      POT1-REC
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
+                           MOVE    "<a href='" TO      POT1-REC (P:9)
+                           ADD     1           TO      P
 
-                           MOVE    WK-TITLE-A  TO      POT1-REC
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
+                           MOVE    WK-TITLE-A-LEN TO   L
+                           MOVE    WK-TITLE-A  TO      POT1-REC (P:L)
+                           ADD     L           TO      P
 
                            MOVE    "'><br><br>netflix 2</a>"
-                                       TO      POT1-REC
-                           WRITE   POT1-REC
-                           ADD     1           TO      WK-POT1-CNT
+                                       TO      POT1-REC (P:23)
                    END-IF
+
+                   WRITE   POT1-REC
+                   ADD     1           TO      WK-POT1-CNT
            END-IF
 
-      *    *** FILE=64 音韓、女性韓国アイドルグループ,WK-TITLE-A=IMG
+      *    *** 64=音韓、女性韓国アイドルグループ,WK-TITLE-A=IMG
+      *    *** 67=美韓、韓国女優
       *    *** 
            IF      WK-FILE     =       "064"
+                                    OR "067"
                    GO  TO  S100-30
            END-IF
 
@@ -2914,7 +3877,7 @@
            ELSE
       *    *** 15=アイドル大図鑑 名前順、グループ順
                IF      WK-FILE  = "015"
-                   AND SW-YOUTUBE = "G"
+                   AND SW-YOUTUBE2 = "G"
                        GO  TO  S100-30
                ELSE
                        CONTINUE
@@ -2922,18 +3885,16 @@
            END-IF
 
       *    *** FILE=27 韓国女優,WK-TITLE-A=IMG
-      *     IF      WK-FILE     =       "027"
-      *             GO  TO  S100-30
-      *     END-IF
+           IF      WK-FILE     =       "027"
+                   GO  TO  S100-30
+           END-IF
 
 
       *    *** 18=XVI 国別
            IF      WK-FILE     =       "018"
                    CONTINUE
            ELSE
-
-                   MOVE    "<br><br><br>"  
-                                       TO      POT1-REC
+                   MOVE    "<br><br><br>" TO   POT1-REC
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
 
@@ -2946,81 +3907,39 @@
       *    *** 47=中国系アーティスト一覧
       *    *** 48=中国系アーティスト２一覧
       *    *** 49=中国系アーティスト３一覧
-                  IF   ( WK-FILE      = "041" OR "042" OR "043"
+                   IF  ( WK-FILE      = "041" OR "042" OR "043"
                                      OR "044" OR "045" OR "046" OR "047" 
                                      OR "048" OR "049" )
-                       AND WK-ITEM4    NOT =   SPACE
-                       MOVE    "<a href='" TO      POT1-REC
+                     IF WK-ITEM4    NOT =   SPACE
+
+                       MOVE    "<a href='" TO      POT1-REC (1:)
+                       MOVE    10          TO      WK-POT1-CNT
+
+                       MOVE    WK-ITEM4-LEN TO     L
+                       MOVE    WK-ITEM4    TO      POT1-REC (P:L)
+                       ADD     L           TO      P
+
+                       MOVE    "'><br>"    TO      POT1-REC (P:6)
+
+                       IF  WK-ITEM3 NOT = SPACE 
+
+                         MOVE    "<img src='" TO     POT1-REC (P:10)
+                         ADD     10          TO      P
+
+                         MOVE    WK-ITEM3-LEN TO     L
+                         MOVE    WK-ITEM3    TO      POT1-REC (P:L)
+                         ADD     L           TO      P
+
+                         MOVE    "' loading='lazy' alt=''><br><br>"
+                                             TO      POT1-REC (P:32)
+                         ADD     32          TO      P
+                       END-IF
+
+                       MOVE    "</a>"      TO      POT1-REC (P:4)
+
                        WRITE   POT1-REC
                        ADD     1           TO      WK-POT1-CNT
-
-                       MOVE    WK-ITEM4    TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
-
-                       MOVE    "'><br>"    TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
-
-                   ELSE
-      *                 MOVE
-      *          "<a href='https://www.youtube.com/results?search_query="
-      *                                     TO      POT1-REC
-      *                 WRITE   POT1-REC
-      *                 ADD     1           TO      WK-POT1-CNT
-
-      *                 MOVE    WK-TITLE-A  TO      POT1-REC
-      *                 WRITE   POT1-REC
-      *                 ADD     1           TO      WK-POT1-CNT*
-
-      *                 MOVE    "'><br>"    TO      POT1-REC
-      *                 WRITE   POT1-REC
-      *                 ADD     1           TO      WK-POT1-CNT
-                       CONTINUE
-                   END-IF
-
-      *    *** 41=中国大陸女性アーティスト一覧
-      *    *** 42=中国大陸男性アーティスト一覧
-      *    *** 43=中国大陸グループアーティスト一覧
-      *    *** 44=香港台湾女性アーティスト一覧
-      *    *** 45=香港台湾男性アーティスト一覧
-      *    *** 46=香港台湾グループアーティスト一覧
-      *    *** 47=中国系アーティスト一覧
-      *    *** 48=中国系アーティスト２一覧
-      *    *** 49=中国系アーティスト３一覧
-
-
-                  IF   ( WK-FILE      = "041" OR "042" OR "043"
-                                     OR "044" OR "045" OR "046" OR "047" 
-                                     OR "048" OR "049" )
-                   AND ( WK-ITEM3 NOT = SPACE )
-
-                       MOVE    '<img src="'
-                                           TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
-
-                       MOVE    WK-ITEM3    TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
-
-                       MOVE    '" loading="lazy" alt="">'
-                                           TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
-
-                       MOVE    '<br><br>'
-                                           TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
-
-      *                 MOVE    WK-TITLE-A  TO      POT1-REC
-      *                 WRITE   POT1-REC
-      *                 ADD     1           TO      WK-POT1-CNT
-
-                       MOVE    "</a>"      TO      POT1-REC
-                       WRITE   POT1-REC
-                       ADD     1           TO      WK-POT1-CNT
+                     END-IF
                    END-IF
            END-IF
 
@@ -3035,9 +3954,10 @@
                             INTO
                             WK-TITLE-A1 COUNT WK-TITLE-A1-LEN
                             WK-TITLE-A2 COUNT WK-TITLE-A2-LEN
+
                    IF      WK-TITLE-A2-LEN =   ZERO
 
-                           MOVE    '<br><br>'  TO      POT1-REC
+                           MOVE    "<br><br>"  TO      POT1-REC
                            WRITE   POT1-REC
                            ADD     1           TO      WK-POT1-CNT
 
@@ -3047,7 +3967,7 @@
                            GO  TO  S100-30
                    ELSE
 
-                           MOVE    '<br><br>'  TO      POT1-REC
+                           MOVE    "<br><br>"  TO      POT1-REC
                            WRITE   POT1-REC
                            ADD     1           TO      WK-POT1-CNT
 
@@ -3113,119 +4033,123 @@
       *    *** 18=XVI 国別
            IF      WK-FILE     =       "018"
                    MOVE    "<a href='https://www.xvideos.com/?k="
-                               TO      POT1-REC
+                               TO      POT1-REC (1:)
+                   MOVE    37          TO      P
            ELSE
 
       *    *** YouTube %23=#
       *    *** %23=# やめる
                    MOVE
            "<a href='https://www.youtube.com/results?search_query="
-                               TO      POT1-REC
+                               TO      POT1-REC (1:)
+                   MOVE    55          TO      P
            END-IF
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
 
       *    *** WK-TITLE-A < 100 の時、カンマ有なので、その長さで処理
       *    *** 超える時、最初のSPACEか・手前までとする
-           IF      WK-TITLE-A-LEN <    100
-                   MOVE    WK-TITLE-A-LEN TO   WDE03-BUF1-LEN
-           ELSE
-                   MOVE    ZERO        TO      WDE03-BUF1-LEN
-                   PERFORM VARYING J FROM 1 BY 1
-                           UNTIL J > WK-TITLE-A-LEN
-                        OR WK-TITLE-A (J:1) = SPACE
+      *     IF      WK-TITLE-A-LEN <    100
+      *             MOVE    WK-TITLE-A-LEN TO   WDE03-BUF1-LEN
+      *     ELSE
+      *             MOVE    ZERO        TO      WDE03-BUF1-LEN
+      *             PERFORM VARYING J FROM 1 BY 1
+      *                     UNTIL J > WK-TITLE-A-LEN
+      *                  OR WK-TITLE-A (J:1) = SPACE
       *    *** ・
-                        OR WK-TITLE-A (J:3) = X"E383BB"
-                           ADD     1           TO      WDE03-BUF1-LEN
-                   END-PERFORM
-           END-IF
+      *                  OR WK-TITLE-A (J:3) = X"E383BB"
+      *                     ADD     1           TO      WDE03-BUF1-LEN
+      *             END-PERFORM
+      *     END-IF
 
-           CALL    "DECODE03"  USING   WK-TITLE-A
-                                       WDE03-BUF1-LEN
-                                       WDE03-BUF2
+      *     CALL    "DECODE03"  USING   WK-TITLE-A
+      *                                 WDE03-BUF1-LEN
+      *                                 WDE03-BUF2
 
 
 
       *    *** 下の段
-           MOVE    SPACE       TO      POT1-REC
-           MOVE    ZERO        TO      J2
-           PERFORM VARYING J FROM 1 BY 1
-      *             UNTIL J > WK-TITLE-A-LEN
-                   UNTIL J > WDE03-BUF1-LEN
+      *    *** % セット止める
+      *     MOVE    SPACE       TO      POT1-REC
+      *     MOVE    ZERO        TO      J2
+      *     PERFORM VARYING J FROM 1 BY 1
+      **             UNTIL J > WK-TITLE-A-LEN
+      *             UNTIL J > WDE03-BUF1-LEN
 
-               EVALUATE TRUE
-                   WHEN WK-TITLE-A (J:1) = SPACE
-                       ADD     1           TO      J2
-                       MOVE    "+"         TO      POT1-REC (J2:1)
+      *         EVALUATE TRUE
+      *             WHEN WK-TITLE-A (J:1) = SPACE
+      *                 ADD     1           TO      J2
+      *                 MOVE    "+"         TO      POT1-REC (J2:1)
 
       *    *** & はセットしない
-                 WHEN WK-TITLE-A (J:1) = "&" 
-                       CONTINUE
-                 WHEN WK-TITLE-A (J:1) = "#" OR "$" OR "%" OR "'"
-                       OR "=" OR "|" OR "^" OR "\" 
-                 OR "@" OR "[" OR ";" OR ":" OR "]" OR "." OR "/"
-                       OR "`" OR "{" OR "+" OR "}" OR "?" 
-                       ADD     1           TO      J2
-                       MOVE    "%"         TO      POT1-REC (J2:1)
-                       ADD     1           TO      J2
-                       MOVE    WDE03-BUF2-L (J) TO POT1-REC (J2:1)
-                       ADD     1           TO      J2
-                       MOVE    WDE03-BUF2-R (J) TO POT1-REC (J2:1)
+      *           WHEN WK-TITLE-A (J:1) = "&" 
+      *                 CONTINUE
+      *           WHEN WK-TITLE-A (J:1) = "#" OR "$" OR "%" OR "'"
+      *                 OR "=" OR "|" OR "^" OR "\" 
+      *           OR "@" OR "[" OR ";" OR ":" OR "]" OR "." OR "/"
+      *                 OR "`" OR "{" OR "+" OR "}" OR "?" 
+      *                 OR '"' OR "<" OR ">"
+      *                 ADD     1           TO      J2
+      *                 MOVE    "%"         TO      POT1-REC (J2:1)
+      *                 ADD     1           TO      J2
+      *                 MOVE    WDE03-BUF2-L (J) TO POT1-REC (J2:1)
+      *                 ADD     1           TO      J2
+      *                 MOVE    WDE03-BUF2-R (J) TO POT1-REC (J2:1)
 
       *    *** 1ﾊﾞｲﾄ記号、英字、数字、ｶﾀｶﾅ そのままセット
-                   WHEN  ( WK-TITLE-A (J:1) >= "!" 
-                       AND WK-TITLE-A (J:1) <= "~" )
-                      OR ( WK-TITLE-A (J:1) >= "｡"
-                       AND WK-TITLE-A (J:1) <= "ﾟ" )
-                       ADD     1           TO      J2
-                       MOVE    WK-TITLE-A (J:1) TO POT1-REC (J2:1)
+      *             WHEN  ( WK-TITLE-A (J:1) >= "!" 
+      *                 AND WK-TITLE-A (J:1) <= "~" )
+      *                OR ( WK-TITLE-A (J:1) >= "｡"
+      *                 AND WK-TITLE-A (J:1) <= "ﾟ" )
+      *                 ADD     1           TO      J2
+      *                 MOVE    WK-TITLE-A (J:1) TO POT1-REC (J2:1)
 
       *    *** 3文字一度に変換 UTF8 ３文字体系のみ対応
-                   WHEN OTHER
+      *             WHEN OTHER
 
-                       ADD     1           TO      J2
-                       MOVE    "%"         TO      POT1-REC (J2:1)
-                       ADD     1           TO      J2
-                       MOVE    WDE03-BUF2-L (J) TO POT1-REC (J2:1)
-                       ADD     1           TO      J2
-                       MOVE    WDE03-BUF2-R (J) TO POT1-REC (J2:1)
+      *                 ADD     1           TO      J2
+      *                 MOVE    "%"         TO      POT1-REC (J2:1)
+      *                 ADD     1           TO      J2
+      *                 MOVE    WDE03-BUF2-L (J) TO POT1-REC (J2:1)
+      *                 ADD     1           TO      J2
+      *                 MOVE    WDE03-BUF2-R (J) TO POT1-REC (J2:1)***
 
-                       ADD     1           TO      J
-                       ADD     1           TO      J2
-                       MOVE    "%"         TO      POT1-REC (J2:1)
-                       ADD     1           TO      J2
-                       MOVE    WDE03-BUF2-L (J) TO POT1-REC (J2:1)
-                       ADD     1           TO      J2
-                       MOVE    WDE03-BUF2-R (J) TO POT1-REC (J2:1)
+      *                 ADD     1           TO      J
+      *                 ADD     1           TO      J2
+      *                 MOVE    "%"         TO      POT1-REC (J2:1)
+      *                 ADD     1           TO      J2
+      *                 MOVE    WDE03-BUF2-L (J) TO POT1-REC (J2:1)
+      *                 ADD     1           TO      J2
+      *                 MOVE    WDE03-BUF2-R (J) TO POT1-REC (J2:1)
 
-                       ADD     1           TO      J
-                       ADD     1           TO      J2
-                       MOVE    "%"         TO      POT1-REC (J2:1)
-                       ADD     1           TO      J2
-                       MOVE    WDE03-BUF2-L (J) TO POT1-REC (J2:1)
-                       ADD     1           TO      J2
-                       MOVE    WDE03-BUF2-R (J) TO POT1-REC (J2:1)
-               END-EVALUATE
- 
-               IF      J2          >       500
-                       DISPLAY WK-PGM-NAME "WK-PIN1-CNT2=" WK-PIN1-CNT2
-                               " WK-TITLE-A-LEN ERROR=" WK-TITLE-A-LEN
-                               " J2=" J2 " S100-22-KENSAKU2-2"
-                       STOP    RUN
-               ELSE
+      *                 ADD     1           TO      J
+      *                 ADD     1           TO      J2
+      *                 MOVE    "%"         TO      POT1-REC (J2:1)
+      *                 ADD     1           TO      J2
+      *                 MOVE    WDE03-BUF2-L (J) TO POT1-REC (J2:1)
+      *                 ADD     1           TO      J2
+      *                 MOVE    WDE03-BUF2-R (J) TO POT1-REC (J2:1)
+      *         END-EVALUATE
+
+      *         IF      J2          >       500
+      *                 DISPLAY WK-PGM-NAME "WK-PIN1-CNT2=" WK-PIN1-CNT2
+      *                         " WK-TITLE-A-LEN ERROR=" WK-TITLE-A-LEN
+      *                         " J2=" J2 " S100-22-KENSAKU2-2"
+      *                 STOP    RUN
+      *         ELSE
       *    *** キーワード ２０文字までとする
       *                     IF      J2          >=      60
       *                             MOVE    WK-TITLE-A-LEN TO   J
       *                     END-IF
-                       CONTINUE
-               END-IF
-           END-PERFORM
+      *                 CONTINUE
+      *         END-IF
+      *     END-PERFORM
 
            MOVE    SPACE       TO      WK-KENSAKU2
            MOVE    ZERO        TO      J2
 
            PERFORM VARYING J FROM 1 BY 1
-                   UNTIL J > WDE03-BUF1-LEN
+      *             UNTIL J > WDE03-BUF1-LEN
+                   UNTIL J > WK-TITLE-A-LEN
+                      OR J2 >= 200
 
                EVALUATE TRUE
       *    *** SPACE,記号 はセットしない
@@ -3257,7 +4181,7 @@
 
                END-EVALUATE
 
-               IF      J2          >=      200
+               IF      J2          >       200
                        DISPLAY WK-PGM-NAME "WK-PIN1-CNT2=" WK-PIN1-CNT2
                                " WK-TITLE-LEN ERROR=" WK-TITLE-LEN
                                " J2=" J2 " S100-20-KENSAKU2"
@@ -3266,44 +4190,31 @@
                        CONTINUE
                END-IF
            END-PERFORM
+           MOVE    J2          TO      WK-KENSAKU2-LEN
 
            .
        S100-24.
 
+           MOVE    WK-TITLE-LEN TO     L
+           MOVE    WK-TITLE    TO      POT1-REC (P:L)
+           ADD     L           TO      P
+
+           MOVE    "'><br><br>" TO     POT1-REC (P:10)
+           ADD     10          TO      P
+
+           MOVE    WK-TITLE-A-LEN TO   L
+           MOVE    WK-TITLE-A  TO      POT1-REC (P:L)
+           ADD     L           TO      P
+
+           MOVE    "</a>"      TO      POT1-REC (P:4)
+
+           WRITE   POT1-REC
+           ADD     1           TO      WK-POT1-CNT
+
       *    *** 18=XVI 国別
            IF     WK-FILE      =       "018"
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-                   MOVE    "'><br><br>" TO     POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-                   MOVE    WK-TITLE-A  TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-                   MOVE    "</a>"      TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
                    GO  TO  S100-40
            END-IF
-
-           MOVE    POT1-REC    TO      WK-KENSAKU
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
-
-           MOVE    "'><br><br>" TO    POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
-
-           MOVE    WK-TITLE-A  TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
-
-           MOVE    "</a>"      TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
 
 
 
@@ -3311,28 +4222,23 @@
 
       *    *** ハッシュタグ追加
 
-      *    *** XX=
-           IF      WK-FILE     =       "XXX"
-                   GO  TO  S100-24-10
-           ELSE
-                   MOVE    "<a href='https://www.youtube.com/hashtag/"
-                               TO      POT1-REC
-           END-IF
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    "<a href='https://www.youtube.com/hashtag/"
+                               TO      POT1-REC (1:)
+           MOVE    42          TO      P
 
-           WRITE   POT1-REC    FROM    WK-KENSAKU2
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    WK-KENSAKU2-LEN TO  L
+           MOVE    WK-KENSAKU2 TO      POT1-REC (P:L)
+           ADD     L           TO      P
 
-           MOVE    "'><br><br>#" TO    POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    "'><br><br>#" TO    POT1-REC (P:11)
+           ADD     11          TO      P
 
-           MOVE    WK-TITLE-A  TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    WK-TITLE-A-LEN TO   L
+           MOVE    WK-TITLE-A  TO      POT1-REC (P:L)
+           ADD     L           TO      P
 
-           MOVE    "</a>"      TO      POT1-REC
+           MOVE    "</a>"      TO      POT1-REC (P:4)
+
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
@@ -3381,21 +4287,18 @@
                                     OR "039" OR "040" OR "041" OR "042"
                                     OR "043" OR "044" OR "045" OR "046"
                                     OR "047" OR "048" OR "049"
+
                    MOVE   "<a href='https://music.youtube.com/search?q="
-                               TO      POT1-REC
+                                       TO      POT1-REC (1:)
+                   MOVE    45          TO      P
 
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    WK-KENSAKU2-LEN TO  L
+                   MOVE    WK-KENSAKU2 TO      POT1-REC (P:L)
+                   ADD     L           TO      P
 
-                   WRITE   POT1-REC    FROM    WK-KENSAKU2
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "'><br><br>YouTube Music</a>"
+                                       TO      POT1-REC (P:27)
 
-                   MOVE    "'><br><br>YouTube Music"
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-                   MOVE    "</a>"      TO      POT1-REC
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
            END-IF
@@ -3427,59 +4330,56 @@
       *    *** bilibili
                    MOVE
                    "<a href='https://search.bilibili.com/all?keyword="
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                                       TO      POT1-REC (1:)
+                   MOVE    50          TO      P
 
-                   MOVE    WK-KENSAKU  TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    WK-TITLE-LEN  TO    L
+                   MOVE    WK-TITLE    TO      POT1-REC (P:L)
+                   ADD     P           TO      P
 
                    MOVE    "'><br><br>bilibili</a>" 
-                                       TO      POT1-REC
+                                       TO      POT1-REC (P:22)
+
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
 
       *    *** baidu
                    MOVE
                    "<a href='https://m.baidu.com/from=844b/s?word="
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                                       TO      POT1-REC (1:)
+                   MOVE    47          TO      P
 
-                   MOVE    WK-KENSAKU  TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    WK-TITLE-LEN  TO    L
+                   MOVE    WK-TITLE    TO      POT1-REC (P:L)
+                   ADD     L           TO      P
 
       *    *** 歌曲
                    MOVE    "%E6%AD%8C%E6%9B%B2"
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                                       TO      POT1-REC (P:18)
+                   ADD     18          TO      P
 
                    MOVE    "'><br><br>baidu</a>"
-                                       TO      POT1-REC
+                                       TO      POT1-REC (P:19)
+
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
 
+                   GO  TO  S100-24-20
            END-IF
 
-      *    *** x
+      *    *** X
 
            MOVE    "<a href='https://x.com/search?q="
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+                               TO      POT1-REC (1:)
+           MOVE    33          TO      P
 
-           WRITE   POT1-REC    FROM    WK-KENSAKU
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    WK-TITLE-LEN  TO    L
+           MOVE    WK-TITLE    TO      POT1-REC (P:L)
+           ADD     L           TO      P
 
-           MOVE    "'><br><br>x"
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    "'><br><br>X</a>"
+                               TO      POT1-REC (P:15)
 
-           MOVE    "</a>"  TO      POT1-REC
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
@@ -3487,53 +4387,50 @@
 
            MOVE
          "<a href='https://www.instagram.com/explore/search/keyword/?q="
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+                               TO      POT1-REC (1:)
+           MOVE    62          TO      P
 
-           WRITE   POT1-REC    FROM    WK-KENSAKU
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    WK-TITLE-LEN  TO    L
+           MOVE    WK-TITLE    TO      POT1-REC (P:L)
+           ADD     L           TO      P
 
-           MOVE    "'><br><br>instagram"
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    "'><br><br>instagram</a>"
+                               TO      POT1-REC (P:23)
 
-           MOVE    "</a>"  TO      POT1-REC
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
       *    *** google
            MOVE    "<a href='https://www.google.co.jp/search?q="
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+                               TO      POT1-REC (1:)
+           MOVE    44          TO      P
 
-      *     MOVE    WK-KENSAKU  TO      POT1-REC
-           MOVE    WK-TITLE-A  TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    WK-TITLE-A-LEN TO   L
+           MOVE    WK-TITLE-A  TO      POT1-REC (P:L)
+           ADD     L           TO      P
 
            MOVE    "'><br><br>google</a>" 
-                               TO      POT1-REC
+                               TO      POT1-REC (P:20)
+
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
       *    *** wiki
            MOVE    "<a href='https://ja.wikipedia.org/wiki/"
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+                               TO      POT1-REC (1:)
+           MOVE    40          TO      P
 
-      *     MOVE    WK-KENSAKU  TO      POT1-REC
-           MOVE    WK-TITLE-A  TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    WK-TITLE-A-LEN TO   L
+           MOVE    WK-TITLE-A  TO      POT1-REC (P:L)
+           ADD     L           TO      P
 
            MOVE    "'><br><br>wiki</a>"
-                               TO      POT1-REC
+                               TO      POT1-REC (P:18)
+
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
+           .
+       S100-24-20.
 
       *    *** 07=日本の女性アイドル
       *    *** 11=芸能人・誕生日順　（女性・男性）
@@ -3542,21 +4439,22 @@
       *    *** 14=日本の女優一覧2000年代生まれ 名前順、誕生日順
       *    *** 17=日本の女優一覧
       *    *** 27=韓国女優
+
            IF      WK-FILE     =       "007" OR "011" OR "012" OR "013"
                                     OR "014" OR "017" OR "027"
       *    *** netflix
                    MOVE
                    "<a href='https://www.netflix.com/search?q="
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                                       TO      POT1-REC (1:)
+                   MOVE    43          TO      P
 
-                   MOVE    WK-KENSAKU  TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    WK-TITLE-LEN  TO    L
+                   MOVE    WK-TITLE    TO      POT1-REC (P:L)
+                   ADD     L           TO      P
 
                    MOVE    "'><br><br>netflix</a>"
-                                       TO      POT1-REC
+                                       TO      POT1-REC (P:21)
+
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
            END-IF
@@ -3605,71 +4503,83 @@
                        UNTIL K > 20
                  IF      TBL01-SITE (TBL01-IDX K) (1:1) NOT = SPACE
 
-                   MOVE    '<br>'      TO      POT1-REC
+                   MOVE    "<a href='" TO      POT1-REC (1:)
+                   MOVE    10          TO      P
 
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-                   MOVE    '<a href="' TO      POT1-REC
-
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-                   MOVE    SPACE       TO      POT1-REC
+                   MOVE    SPACE       TO      WK-URL
                                                WK-SITE-NAME
+                   MOVE    ZERO        TO      WK-URL-LEN
+                                               WK-SITE-NAME-LEN
                    UNSTRING TBL01-SITE (TBL01-IDX K)
-                           DELIMITED BY " !"
+                           DELIMITED BY " !" OR "  "
                            INTO
-                           POT1-REC
-                           WK-SITE-NAME
+                           WK-URL       COUNT WK-URL-LEN
+                           WK-SITE-NAME COUNT WK-SITE-NAME-LEN
 
-      *             MOVE    TBL01-SITE (TBL01-IDX K) TO POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    WK-URL-LEN  TO      L
+                   MOVE    WK-URL      TO      POT1-REC (P:L)
+                   ADD     L           TO      P
 
-                   MOVE    '"><br>'    TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "'><br><br>"  TO    POT1-REC (P:10)
+                   ADD     10          TO      P
 
                    IF      WK-SITE-NAME = SPACE
                      IF      TBL01-SITE (TBL01-IDX K) (1:14) = 
                            "https://x.com/"
-                           MOVE    "X"         TO      POT1-REC
+                           MOVE    "X"         TO      POT1-REC (P:1)
+                           ADD     1           TO      P
                      ELSE
                        IF      TBL01-SITE (TBL01-IDX K) (1:26) = 
                            "https://www.instagram.com/"
-                           MOVE    "instagram" TO      POT1-REC
+                           MOVE    "instagram" TO      POT1-REC (P:9)
+                           ADD     9           TO      P
                        ELSE
-      *                     MOVE    "other"     TO      POT1-REC
                            EVALUATE TRUE
                                WHEN TBL01-SITE (TBL01-IDX K) (1:11) =
                                     "http://www."
-                                   MOVE TBL01-SITE (TBL01-IDX K) (12:18)
-                                               TO      POT1-REC
+                                   COMPUTE L = TBL01-SITE-LEN
+                                              (TBL01-IDX K) - 11
+                                   MOVE TBL01-SITE (TBL01-IDX K) (12:L)
+                                                TO      POT1-REC (P:L)
+                                   ADD     L            TO     P
                                WHEN TBL01-SITE (TBL01-IDX K) (1:7) =
                                     "http://"
-                                   MOVE TBL01-SITE (TBL01-IDX K) (8:18)
-                                               TO      POT1-REC
+                                   COMPUTE L = TBL01-SITE-LEN
+                                              (TBL01-IDX K) - 7
+                                   MOVE TBL01-SITE (TBL01-IDX K) (8:L)
+                                               TO      POT1-REC (P:L)
+                                   ADD     L            TO     P
                                WHEN TBL01-SITE (TBL01-IDX K) (1:12) =
                                     "https://www."
-                                   MOVE TBL01-SITE (TBL01-IDX K) (13:18)
-                                               TO      POT1-REC
+                                   COMPUTE L = TBL01-SITE-LEN
+                                              (TBL01-IDX K) - 12
+                                   MOVE TBL01-SITE (TBL01-IDX K) (13:L)
+                                               TO      POT1-REC (P:L)
+                                   ADD     L            TO     P
                                WHEN TBL01-SITE (TBL01-IDX K) (1:8) =
                                     "https://"
-                                   MOVE TBL01-SITE (TBL01-IDX K) (9:18)
-                                               TO      POT1-REC
+                                   COMPUTE L = TBL01-SITE-LEN
+                                              (TBL01-IDX K) - 8
+                                   MOVE TBL01-SITE (TBL01-IDX K) (9:L)
+                                               TO      POT1-REC (P:L)
+                                   ADD     L            TO     P
                                WHEN OTHER
-                                   MOVE TBL01-SITE (TBL01-IDX K) (1:18)
-                                               TO      POT1-REC
-                           END-EVALUATE
+                                   COMPUTE L = TBL01-SITE-LEN
+                                              (TBL01-IDX K)
+                                   MOVE TBL01-SITE (TBL01-IDX K) (1:L)
+                                               TO      POT1-REC (P:L)
+                                   ADD     L            TO     P
+                           END-EVALUATE        
                        END-IF
+                     END-IF
                    ELSE
-                     MOVE    WK-SITE-NAME TO     POT1-REC
+                     MOVE    WK-SITE-NAME-LEN TO L
+                     MOVE    WK-SITE-NAME TO     POT1-REC (P:L)
+                     ADD     L           TO      P
                    END-IF
 
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "</a>"      TO      POT1-REC (P:4)
 
-                   MOVE    '</a>'      TO      POT1-REC
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
 
@@ -3687,12 +4597,12 @@
                                     OR "050"
       *    *** aduxvi.search WK-ITEM = "OF"
                    IF      WK-ITEM3    =       "OF "
-                           ADD     1           TO      L
-                       IF      L           >       9
+                           ADD     1           TO      L2
+                       IF      L2           >       9
                            MOVE    "</p></td>" TO      POT1-REC
                            WRITE   POT1-REC
                            ADD     1           TO      WK-POT1-CNT
-                           MOVE    ZERO        TO      L
+                           MOVE    ZERO        TO      L2
                        ELSE
                            CONTINUE
                        END-IF
@@ -3714,8 +4624,10 @@
       *    *** #NNNN レコード編集1
        S110-10.
 
-           MOVE    '<h2><br><a name="    ">'
-                               TO      POT1-REC
+           MOVE    "<h2><br><a name='    '>"
+                               TO      POT1-REC (1:)
+           MOVE    24          TO      P
+
            MOVE    PIN1-REC (2:4) TO   POT1-REC (18:4)
                                        WK-PREV-X
                                        WK-NEXT-X
@@ -3724,12 +4636,10 @@
                    MOVE    1           TO      WK-PREV
            END-IF
            ADD     1           TO      WK-NEXT
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
 
-           MOVE    PIN1-REC (10:) TO   POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           COMPUTE L = WK-PIN1-LEN - 9
+           MOVE    PIN1-REC (10:) TO   POT1-REC (P:L)
+           ADD     L           TO      P
 
       *     IF      WK-WIDTH    =       "02"
       *             MOVE    
@@ -3742,17 +4652,18 @@
       *                                 TO      POT1-REC
       *     END-IF
 
-           MOVE    "</a>"      TO      POT1-REC
+           MOVE    "</a>"      TO      POT1-REC (P:4)
+
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
-           MOVE    '&nbsp;&nbsp;&nbsp;<a href="#    ">PREV</a>'
+           MOVE    "&nbsp;&nbsp;&nbsp;<a href='#    '>PREV</a>"
                                TO      POT1-REC
            MOVE    WK-PREV-X   TO      POT1-REC (29:4)
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
-           MOVE    '&nbsp;&nbsp;&nbsp;<a href="#    ">NEXT</a>'
+           MOVE    "&nbsp;&nbsp;&nbsp;<a href='#    '>NEXT</a>"
                                TO      POT1-REC
            MOVE    WK-NEXT-X   TO      POT1-REC (29:4)
            WRITE   POT1-REC
@@ -3776,27 +4687,28 @@
            IF      WK-FILE     =       "021" OR "022"
                                     OR "025" OR "030"
                                     OR "050"
-                   IF      L           =       ZERO
+                   IF      L2           =       ZERO
                            CONTINUE
                    ELSE
                            MOVE    "</p></td>" TO      POT1-REC
                            WRITE   POT1-REC
                            ADD     1           TO      WK-POT1-CNT
-                           MOVE    ZERO        TO      L
+                           MOVE    ZERO        TO      L2
                    END-IF
            ELSE
                    CONTINUE
            END-IF
 
-           MOVE    '</tr></table><a href="#top">TOP</a>'
+           MOVE    "</tr></table><a href='#top'>TOP</a>"
                                TO      POT1-REC
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
       *    *** <br> １つだと、自動的に連番が段落に入る 入らない時もある
       *    *** <br> ２つだと、自動的に連番が段落に入らない
-           MOVE    '<h2><br><a name="    ">'
-                               TO      POT1-REC
+           MOVE    "<h2><br><a name='    '>"
+                               TO      POT1-REC (1:)
+           MOVE    24          TO      P
            MOVE    PIN1-REC (2:4) TO   POT1-REC (18:4)
                                        WK-PREV-X
                                        WK-NEXT-X
@@ -3805,12 +4717,10 @@
                    MOVE    1           TO      WK-PREV
            END-IF
            ADD     1           TO      WK-NEXT
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
 
-           MOVE    PIN1-REC (10:) TO   POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           COMPUTE L = WK-PIN1-LEN - 9
+           MOVE    PIN1-REC (10:) TO   POT1-REC (P:L)
+           ADD     L           TO      P
 
       *     IF      WK-WIDTH    =       "02"
       *             MOVE
@@ -3824,17 +4734,18 @@
       *                                 TO      POT1-REC
       *     END-IF
 
-           MOVE    "</a>"      TO      POT1-REC
+           MOVE    "</a>"      TO      POT1-REC (P:4)
+
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
-           MOVE    '&nbsp;&nbsp;&nbsp;<a href="#    ">PREV</a>'
+           MOVE    "&nbsp;&nbsp;&nbsp;<a href='#    '>PREV</a>"
                                TO      POT1-REC
            MOVE    WK-PREV-X   TO      POT1-REC (29:4)
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
-           MOVE    '&nbsp;&nbsp;&nbsp;<a href="#    ">NEXT</a>'
+           MOVE    "&nbsp;&nbsp;&nbsp;<a href='#    '>NEXT</a>"
                                TO      POT1-REC
            MOVE    WK-NEXT-X   TO      POT1-REC (29:4)
            WRITE   POT1-REC
@@ -3858,158 +4769,139 @@
 
 
 
-                   MOVE '<a href="https://x.com/">'
-                                       TO      POT1-REC
+           EVALUATE TRUE
+      *    *** XVI
+               WHEN WK-FILE = "021"
+      *    *** 世界の女優一覧
+                           OR "018"
+      *    *** XVI2
+                           OR "025"
+      *    *** XVIS
+                           OR "030"
+      *    *** DMM
+                           OR "022"
+      *    *** DMM 検索 渚みつき
+                           OR "029"
+      *    *** 34=DMM 動画サムネイル拡大
+                           OR "034"
+      *    *** 50=MissAV
+                           OR "050"
+      *    *** 62=ＭｉｓｓＡＶ 動画サムネイル拡大
+                           OR "062"
+      *    *** 66 MissAV 女優リスト ランク順
+                           OR "066"
+      *    *** 65 みんなのAV.com 検索結果 画像拡大
+                           OR "065"
+                   CONTINUE
+
+               WHEN OTHER
+                   MOVE    "<a href='https://x.com/'>"
+                                       TO      POT1-REC (1:)
+                   MOVE    26          TO      P
+
+      *    *** x.com
+                   MOVE    "X"         TO      POT1-REC (P:1)
+                   ADD     1           TO      P
+
+                   MOVE    "</a><br><br>" TO   POT1-REC (P:12)
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
 
-      *    *** x.com/
-                   MOVE    "X"
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-                   MOVE    '</a><br><br>'  TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
 
 
+                   MOVE    "<a href='https://www.instagram.com/'>"
+                                       TO      POT1-REC (1:)
+                   MOVE    38          TO      P
 
-                   MOVE '<a href="https://www.instagram.com/">'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+      *    *** Instagram.com
+                   MOVE    "Instagram" TO      POT1-REC (P:9)
+                   ADD     9           TO      P
 
-      *    *** instagram.com/
-                   MOVE    "Instagram"
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-                   MOVE    '</a><br><br>' TO   POT1-REC
+                   MOVE    "</a><br><br>" TO   POT1-REC (P:12)
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
 
 
 
-                   MOVE    '<a href=' 
-                                       TO      POT1-REC
+                   MOVE    "<a href='../YouTube" 
+                                       TO      POT1-REC (1:)
+                   MOVE    20          TO      P
+
+      *    *** 声優
+                   MOVE    X"E5A3B0E584AA"
+                                       TO      POT1-REC (P:6)
+                   ADD     6           TO      P
+
+                   MOVE    "/index.html'>"
+                                       TO      POT1-REC (P:13)
+                   ADD     13          TO      P
+                   MOVE
+              "<img src='image/icon136.gif' alt='icon136.gif' width=20>"
+                                       TO      POT1-REC (P:56)
+                   ADD     56          TO      P
+
+      *    *** 声優
+                   MOVE    X"20E5A3B0E584AA"
+                                       TO      POT1-REC (P:7)
+                   ADD     7           TO      P
+
+                   MOVE    "</a><br><br>" TO   POT1-REC (P:12)
+
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
+           END-EVALUATE
 
-      *             MOVE    '"C:\Users\koko\OneDrive\'
 
-      *                                 TO      POT1-REC
-      *             WRITE   POT1-REC
-      *             ADD     1           TO      WK-POT1-CNT
+
+      *    *** 62=ＭｉｓｓＡＶ 動画サムネイル拡大
+               IF      WK-FILE     =       "062"
+                 IF WK-ACCEPT1 = "S"
+                   MOVE    "<a href='" TO      POT1-REC (1:)
+                   MOVE    10          TO      P
+
+                   MOVE    "index#issAV.html'>"
+                                       TO      POT1-REC (P:18)
+                   ADD     18          TO      P
+
+                   MOVE
+            "<img src='image70/icon136.gif' alt='icon136.gif' width=20>"
+                                       TO      POT1-REC (P:58)
+                   ADD     58          TO      P
+
+                 ELSE
+                   MOVE    "<a href='" TO      POT1-REC (1:)
+                   MOVE    10          TO      P
+
+      *             MOVE    "'C:/Users/koko/OneDrive/"
+      *                                 TO      POT1-REC (P:24)
+      *             ADD     24          TO      P
 
       *             MOVE
       *    *** ドキュメント
-      *          '%E3%83%89%E3%82%AD%E3%83%A5%E3%83%A1%E3%83%B3%E3%83%88'
-      *                                 TO      POT1-REC
-      *             WRITE   POT1-REC
-      *             ADD     1           TO      WK-POT1-CNT
+      *                     "ドキュメント"
+      *                                 TO      POT1-REC (P:12)
+      *             ADD     12          TO      P
 
-                   MOVE
-      *    *** YouTube声優
-      *             '\HTML\YouTube%E5%A3%B0%E5%84%AA\'
-      *    *** YouTube
-                   '"..\YouTube'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-      *    *** 声優
-                   MOVE    X"E5A3B0E584AA"
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+      *             MOVE
+      *    *** YouTubeＡＸ
+      *             "/HTML/YouTubeＡＸ/"
+      *                                 TO      POT1-REC (P:18)
+      *             ADD     18          TO      P
 
-                   MOVE    '\index.html">'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
+                   MOVE    "indexMissAV.html'>"
+                                       TO      POT1-REC (P:18)
+                   ADD     18          TO      P
                    MOVE    
-              '<img src="image\icon136.gif" alt="icon136.gif" width=20>'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+              "<img src='image/icon136.gif' alt='icon136.gif' width=20>"
+                                       TO      POT1-REC (P:56)
+                   ADD     56          TO      P
+                 END-IF  
+      *    *** MissAV
+                   MOVE    " MissAV"    TO      POT1-REC (P:6)
+                   ADD     6           TO      P
 
-      *    *** 声優
-                   MOVE    X'E5A3B0E584AA'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "</a><br><br>" TO   POT1-REC (P:12)
 
-                   MOVE    '</a><br><br>' TO   POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-
-
-      *    *** 26= お菓子系２目次
-      *    *** 目次出す処理やめる
-      *         IF      WK-FILE     =       "026"
-               IF      WK-FILE     =       "XXX"
-                   MOVE    '<a href=' 
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-                   MOVE    '"C:\Users\koko\OneDrive\'
-
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-                   MOVE
-      *    *** ドキュメント
-                '%E3%83%89%E3%82%AD%E3%83%A5%E3%83%A1%E3%83%B3%E3%83%88'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-                   MOVE
-      *    *** YouTube汎用
-                   '\HTML\YouTube%E6%B1%8E%E7%94%A8\'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-                   MOVE    'index'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-      *    *** お菓子系２目次
-                   MOVE    '%E3%81%8A%E8%8F%93%E5%AD%90%E7'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-                   MOVE    '%B3%BB%EF%BC%92%E7%9B%AE%E6%AC%A1'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-                   MOVE    '.html">'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-                   MOVE    
-              '<img src="image\icon136.gif" alt="icon136.gif" width=20>'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-      *    *** お菓子系２目次
-                   MOVE    X'E3818AE88F93E5AD90E7B3BBEFBC92E79BAEE6ACA1'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-                   MOVE    '</a><br><br>' TO   POT1-REC
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
                END-IF
@@ -4035,7 +4927,7 @@
       *             END-IF
 
       *             IF      PIN1-REC (1:5) =    "#0001"
-      *                     MOVE    '<p class="welcome6L">'
+      *                     MOVE    "<p class='welcome6L'>"
       *                                         TO      POT1-REC
       *                     WRITE   POT1-REC
       *                     ADD     1           TO      WK-POT1-CNT
@@ -4044,15 +4936,12 @@
       *             END-IF
       *     END-IF
 
-           MOVE    '<a href="'
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    "<a href='" TO      POT1-REC (1:)
+           MOVE    10          TO      P
 
       *    *** #NNNN
-           MOVE    PIN1-REC (1:5) TO   POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    PIN1-REC (1:5) TO   POT1-REC (P:5)
+           ADD     5           TO      P
 
 
       *    *** タイトルの前にブレイク入れるか指定する
@@ -4062,13 +4951,45 @@
                WHEN SW-IDOLZUKAN = "Y"
 
                EVALUATE TRUE
+
+      *    *** WK-FILE=20 クラッシク作曲家
+                   WHEN  WK-FILE = "020"
+      *    *** バロック派
+                       IF  PIN1-REC (16:15) =
+                           X"E38390E383ADE38383E382AFE6B4BE"
+      *    *** 古典派
+                        OR PIN1-REC (10:9) =
+                           X"E58FA4E585B8E6B4BE"
+      *    *** ロマン派音楽
+                        OR PIN1-REC (10:18) =
+                           X"E383ADE3839EE383B3E6B4BEE99FB3E6A5BD"
+      *    *** 有名作曲家
+                        OR PIN1-REC (10:15) =
+                           X"E69C89E5908DE4BD9CE69BB2E5AEB6"
+      *    *** １９，２０世紀音楽家
+                        OR PIN1-REC (10:30) =
+         X"EFBC91EFBC99EFBC8CEFBC92EFBC90E4B896E7B480E99FB3E6A5BDE5AEB6"
+      *    *** ア
+                        OR PIN1-REC (10:3) = X"E382A2"
+      *    *** ハ
+                        OR PIN1-REC (10:3) = X"E3838F"
+
+                           MOVE    "'><br><br>" TO     POT1-REC (P:10)
+                           ADD     10          TO      P
+                       ELSE
+                           MOVE    "'>"        TO      POT1-REC (P:2)
+                           ADD     2           TO      P
+                       END-IF
+
       *    *** WK-FILE=25 XVI2
                    WHEN  WK-FILE = "025"
                        IF  PIN1-REC (1:5) =   "#0003" OR "#0011"
                                            OR "#0019"
-                           MOVE    '"><br><br>' TO     POT1-REC
+                           MOVE    "'><br><br>" TO     POT1-REC (P:10)
+                           ADD     10          TO      P
                        ELSE
-                           MOVE    '">'     TO     POT1-REC
+                           MOVE    "'>"        TO      POT1-REC (P:2)
+                           ADD     2           TO      P
                        END-IF
       *    *** 47=中国系アーティスト一覧
       *    *** 49=中国系アーティスト３一覧
@@ -4078,10 +4999,19 @@
                                X"E4B8ADE59BBDE5A4A7E999B8" 
       *    *** 香港台湾
                             OR X"E9A699E6B8AFE58FB0E6B9BE" )
-                               MOVE    '"><br><br><br>' TO     POT1-REC
-                               MOVE    ZERO         TO     N
+                               MOVE    "'><br><br><br>" 
+                                                   TO    POT1-REC (P:14)
+                               ADD     14          TO      P
                          ELSE
-                               MOVE    '">'         TO      POT1-REC
+                             IF      WK-PIN1-LEN =       10
+                                  OR PIN1-REC (13:1) =  SPACE
+
+                               MOVE    "'><br><br>" TO   POT1-REC (P:10)
+                               ADD     10          TO      P
+                             ELSE
+                               MOVE    "'>"        TO     POT1-REC (P:2)
+                               ADD     2           TO      P
+                             END-IF
                          END-IF
 
       *    *** 48=中国系アーティスト２一覧
@@ -4091,10 +5021,19 @@
                                X"E4B8ADE59BBDE5A4A7E999B8" 
       *    *** 香港台湾
                             OR X"E9A699E6B8AFE58FB0E6B9BE" )
-                               MOVE    '"><br><br><br>' TO     POT1-REC
-                               MOVE    ZERO         TO     N
+                               MOVE    "'><br><br><br>" 
+                                                   TO    POT1-REC (P:14)
+                               ADD     14          TO      P
                          ELSE
-                               MOVE    '">'         TO      POT1-REC
+                             IF      WK-PIN1-LEN =       10
+                                  OR PIN1-REC (13:1) =  SPACE
+
+                               MOVE    "'><br><br>" TO   POT1-REC (P:10)
+                               ADD     10          TO      P
+                             ELSE
+                               MOVE    "'>"        TO     POT1-REC (P:2)
+                               ADD     2           TO      P
+                             END-IF
                          END-IF
 
       *    *** 50=MissAV
@@ -4108,13 +5047,32 @@
                               ( PIN1-REC (10:6) = "MissAV"
                            AND  PIN1-REC (19:9) = X"E5A5B3E584AAE5908D"
                            AND  WK-PIN1-LEN = 30 )
-                               MOVE    '"><br><br>' TO     POT1-REC
+
+                               MOVE    "'><br><br>" TO   POT1-REC (P:10)
+                               ADD     10          TO      P
                            ELSE
-                               MOVE    '">'    TO      POT1-REC
+                               MOVE    "'>"        TO     POT1-REC (P:2)
+                               ADD     2           TO      P
                            END-IF
 
+      *    *** 67=美韓、韓国女優
+                   WHEN WK-FILE = "067"
+      *    *** ハ
+                       IF  PIN1-REC (10:3) = X"E3838F"
+      *    *** 順位順
+                        OR PIN1-REC (10:9) = X"E9A086E4BD8DE9A086"
+
+                               MOVE    "'><br><br>" TO   POT1-REC (P:10)
+                               ADD     10          TO      P
+                       ELSE
+                               MOVE    "'>"        TO     POT1-REC (P:2)
+                               ADD     2           TO      P
+                       END-IF
+
                    WHEN OTHER
-                       MOVE    '">'    TO      POT1-REC
+                       MOVE    "'>"        TO      POT1-REC (P:2)
+                       ADD     2           TO      P
+               END-EVALUATE
 
       *    *** あ、な、Ａ
       *    *** 文字の直前に、">を入れたい、文字を指定
@@ -4130,43 +5088,49 @@
                        AND "057" )
                  AND WK-PIN1-LEN =     12)
                  OR SW-WA       =      "Y"
-                   MOVE    '">'    TO      POT1-REC
+
+                    MOVE    "'>"        TO      POT1-REC (P:2)
+                    ADD     2           TO      P
 
       *    *** あ、を
       *         WHEN PIN1-REC (10:3) >=  X"E38182" AND <= X"E38292"
       *    *** あ、ん
                WHEN ( PIN1-REC (10:3) >=  X"E38182" AND <= X"E38293" )
                  AND WK-PIN1-LEN = 12
-                   MOVE '" style="position:relative; left:0000px;">'
-                                   TO      POT1-REC
+
+                   MOVE "' style='position:relative; left:0000px;'>"
+                                   TO      POT1-REC (P:42)
+                   ADD     42      TO      P
                    ADD     16      TO      WK-LEFT-POS
-                   MOVE    WK-LEFT-POS TO  POT1-REC (34:4)
+                   MOVE    WK-LEFT-POS TO  POT1-REC (P - 9:4)
 
       *    *** Ａ、Ｚ
                WHEN ( PIN1-REC (10:3) >=  X"EFBCA1" AND <= X"EFBCBA" )
                  AND WK-PIN1-LEN = 12
-                   MOVE '" style="position:relative; left:0000px;">'
-                                   TO      POT1-REC
+
+                   MOVE "' style='position:relative; left:0000px;'>"
+                                   TO      POT1-REC (P:42)
+                   ADD     42      TO      P
                    ADD     16      TO      WK-LEFT-POS
-                   MOVE    WK-LEFT-POS TO  POT1-REC (34:4)
+                   MOVE    WK-LEFT-POS TO  POT1-REC (P - 9:4)
 
                WHEN OTHER
-                   MOVE    '">'    TO      POT1-REC
-           END-EVALUATE
 
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+                   MOVE    "'>"        TO      POT1-REC (P:2)
+                   ADD     2           TO      P
+                   
+           END-EVALUATE
 
       *    *** #NNNN ＸＸＸＸＸ => ＸＸＸＸＸ
            IF      PIN1-REC (10:10) =   "#aduxvi-br" OR "#aduDMM-br"
                                      OR "#MissAV-br"
                                      OR "#Minnan-br"
-                   MOVE    SPACE       TO      POT1-REC
+                   CONTINUE
            ELSE
-                   MOVE    PIN1-REC (10:) TO   POT1-REC
+                   COMPUTE L = WK-PIN1-LEN - 9
+                   MOVE    PIN1-REC (10:) TO   POT1-REC (P:L)
+                   ADD     L           TO      P
            END-IF
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
 
 
 
@@ -4176,7 +5140,48 @@
            EVALUATE TRUE
 
                WHEN SW-IDOLZUKAN = "Y"
+
                    EVALUATE TRUE
+
+      *    *** 62=ＭｉｓｓＡＶ 動画サムネイル拡大
+                   WHEN WK-FILE = "062"
+      *    *** ブレイク用
+                           IF    PIN1-REC (10:10) = "#MissAV-br"
+                                 MOVE    "</a><br><br>" 
+                                                 TO      POT1-REC (P:12)
+                                 ADD     12      TO      P
+                           ELSE
+                                 MOVE    "</a>&nbsp;&nbsp;&nbsp;" 
+                                                 TO      POT1-REC (P:22)
+                                 ADD     22      TO      P
+                           END-IF
+
+      *    *** 66 MissAV 女優リスト ランク順
+                   WHEN WK-FILE = "066"
+
+      *    *** ランク  901-
+               IF ( PIN1-REC (10:15) = X"E383A9E383B3E382AF20203930312D"
+      *    *** ランク 1901-
+                 OR PIN1-REC (10:15) = X"E383A9E383B3E382AF20313930312D"
+      *    *** ランク 2901-
+                 OR PIN1-REC (10:15) = X"E383A9E383B3E382AF20323930312D"
+      *    *** ランク 3901-
+                 OR PIN1-REC (10:15) = X"E383A9E383B3E382AF20333930312D"
+      *    *** ランク 4901-
+                 OR PIN1-REC (10:15) = X"E383A9E383B3E382AF20343930312D"
+      *    *** ランク 5901-
+                 OR PIN1-REC (10:15) = X"E383A9E383B3E382AF20353930312D"
+      *    *** ランク 6901-
+                 OR PIN1-REC (10:15) = X"E383A9E383B3E382AF20363930312D"
+                                                             )
+                                 MOVE    "</a><br><br>" 
+                                                 TO      POT1-REC (P:12)
+                                 ADD     12      TO      P
+                          ELSE
+                                 MOVE    "</a>&nbsp;&nbsp;&nbsp;" 
+                                                 TO      POT1-REC (P:22)
+                                 ADD     22      TO      P
+                          END-IF
 
       *    *** 63=昭和アイドル
       *    *** 65 みんなのAV.com 検索結果 画像拡大
@@ -4187,10 +5192,13 @@
                                                  X"E381A8"
                             OR PIN1-REC (10:10) = "#Minnan-br"
                                                              )
-                                 MOVE    '</a><br><br>' TO     POT1-REC
+                                 MOVE    "</a><br><br>" 
+                                                 TO      POT1-REC (P:12)
+                                 ADD     12      TO      P
                           ELSE
-                                 MOVE    '</a>&nbsp;&nbsp;&nbsp;' 
-                                                 TO     POT1-REC
+                                 MOVE    "</a>&nbsp;&nbsp;&nbsp;" 
+                                                 TO      POT1-REC (P:22)
+                                 ADD     22      TO      P
                           END-IF
 
       *    *** 01=ポピュラー音楽の音楽家一覧 (日本・グループ)
@@ -4230,10 +5238,13 @@
                                                 OR X"E3828F"
                                                               )
                                 AND WK-PIN1-LEN = 12          )
-                                 MOVE    '</a><br><br>' TO  POT1-REC
+                                 MOVE    "</a><br><br>" 
+                                                 TO      POT1-REC (P:12)
+                                 ADD     12      TO      P
                            ELSE
-                                 MOVE    '</a>&nbsp;&nbsp;&nbsp;' 
-                                                 TO     POT1-REC
+                                 MOVE    "</a>&nbsp;&nbsp;&nbsp;" 
+                                                 TO      POT1-REC (P:22)
+                                 ADD     22      TO      P
                            END-IF
 
       *    *** 13=芸能人 名前順（女性・男性、女性、男性）
@@ -4260,10 +5271,13 @@
                                                 OR X"E3828F"
                                                               )
                                 AND WK-PIN1-LEN = 12          )
-                                 MOVE    '</a><br><br>' TO  POT1-REC
+                                 MOVE    "</a><br><br>" 
+                                                 TO      POT1-REC (P:12)
+                                 ADD     12      TO      P
                            ELSE
-                                 MOVE    '</a>&nbsp;&nbsp;&nbsp;' 
-                                                 TO     POT1-REC
+                                 MOVE    "</a>&nbsp;&nbsp;&nbsp;" 
+                                                 TO      POT1-REC (P:22)
+                                 ADD     22      TO      P
                            END-IF
 
       *    *** 14=日本の女優一覧2000年代生まれ（名前順）
@@ -4298,10 +5312,13 @@
                                                 OR X"E3828F"
                                                               )
                                 AND WK-PIN1-LEN = 12          )
-                                 MOVE    '</a><br><br>' TO  POT1-REC
+                                 MOVE    "</a><br><br>" 
+                                                 TO      POT1-REC (P:12)
+                                 ADD     12      TO      P
                            ELSE
-                                 MOVE    '</a>&nbsp;&nbsp;&nbsp;' 
-                                                 TO     POT1-REC
+                                 MOVE    "</a>&nbsp;&nbsp;&nbsp;" 
+                                                 TO      POT1-REC (P:22)
+                                 ADD     22      TO      P
                            END-IF
 
       *    *** 47=中国系アーティスト一覧
@@ -4313,15 +5330,17 @@
                                X"E4B8ADE59BBDE5A4A7E999B8" 
       *    *** 香港台湾
                             OR X"E9A699E6B8AFE58FB0E6B9BE" )
-                               MOVE    '</a><br><br><br>' TO   POT1-REC
+                               MOVE    "</a><br>" TO   POT1-REC (P:8)
+                               ADD     8          TO   P
                           ELSE
-                             IF  N > 7
-                                     MOVE    '</a><br><br>' TO  POT1-REC
-                                     MOVE    ZERO         TO     N
-                             ELSE
-                                     MOVE    '</a>&nbsp;&nbsp;&nbsp;' 
-                                                      TO     POT1-REC
-                             END-IF
+      *                       IF  N > 7
+      *                               MOVE    "</a><br><br>" TO  POT1-REC
+      *                               MOVE    ZERO         TO     N
+      *                       ELSE
+                                 MOVE    "</a>&nbsp;&nbsp;&nbsp;" 
+                                                 TO      POT1-REC (P:22)
+                                 ADD     22      TO      P
+      *                       END-IF
                           END-IF
 
       *    *** 48=中国系アーティスト２一覧
@@ -4332,24 +5351,27 @@
                                X"E4B8ADE59BBDE5A4A7E999B8" 
       *    *** 香港台湾
                             OR X"E9A699E6B8AFE58FB0E6B9BE" )
-                               MOVE    '</a><br><br><br>' TO    POT1-REC
+                               MOVE    "</a><br>" TO   POT1-REC (P:8)
+                               ADD     8          TO   P
                           ELSE
-                             IF  N > 7
-                                     MOVE    '</a><br><br>' TO  POT1-REC
-                                     MOVE    ZERO         TO     N
-                              ELSE
-                                     MOVE    '</a>&nbsp;&nbsp;&nbsp;' 
-                                                     TO     POT1-REC
-                              END-IF
+      *                       IF  N > 7
+      *                               MOVE    "</a><br><br>" TO  POT1-REC
+      *                               MOVE    ZERO         TO     N
+      *                        ELSE
+                                 MOVE    "</a>&nbsp;&nbsp;&nbsp;" 
+                                                 TO      POT1-REC (P:22)
+                                 ADD     22      TO      P
+      *                        END-IF
                           END-IF
 
       *    *** WK-FILE=25 XVI2
                        WHEN WK-FILE = "025"
                           IF ( PIN1-REC (1:5) = "#0002" )
-                                 MOVE    '</a>'    TO     POT1-REC
+                                 MOVE    "</a>"    TO     POT1-REC
                           ELSE
-                                 MOVE    '</a>&nbsp;&nbsp;&nbsp;' 
-                                                 TO     POT1-REC
+                                 MOVE    "</a>&nbsp;&nbsp;&nbsp;" 
+                                                 TO      POT1-REC (P:22)
+                                 ADD     22      TO      P
                           END-IF
 
       *    *** WK-FILE=35-40 香港、中国、台湾 女性歌手、男性歌手
@@ -4358,10 +5380,13 @@
       *    *** と
                            IF  PIN1-REC (10:3) = X"E381A8"
                            AND WK-PIN1-LEN = 12
-                                 MOVE    '</a><br><br>' TO  POT1-REC
+                                 MOVE    "</a><br><br>" 
+                                                 TO      POT1-REC (P:12)
+                                 ADD     12      TO      P
                            ELSE
-                                 MOVE    '</a>&nbsp;&nbsp;&nbsp;' 
-                                                 TO     POT1-REC
+                                 MOVE    "</a>&nbsp;&nbsp;&nbsp;" 
+                                                 TO      POT1-REC (P:22)
+                                 ADD     22      TO      P
                            END-IF
 
       *    *** 21=XVI,22=DMM,30=XVIS
@@ -4436,10 +5461,13 @@
                               OR PIN1-REC (10:10) = "#aduxvi-br"
       *    *** ブレイク用
                               OR PIN1-REC (10:10) = "#aduDMM-br"
-                                 MOVE    '</a><br><br>' TO  POT1-REC
+                                 MOVE    "</a><br><br>" 
+                                                 TO      POT1-REC (P:12)
+                                 ADD     12      TO      P
                            ELSE
-                                 MOVE    '</a>&nbsp;&nbsp;&nbsp;' 
-                                                 TO     POT1-REC
+                                 MOVE    "</a>&nbsp;&nbsp;&nbsp;" 
+                                                 TO      POT1-REC (P:22)
+                                 ADD     22      TO      P
                            END-IF
 
       *    *** 50=MissAV
@@ -4507,18 +5535,24 @@
                                 AND WK-PIN1-LEN = 12         ))
       *    *** ブレイク用
                               OR PIN1-REC (10:10) = "#MissAV-br"
-                                 MOVE    '</a><br><br>' TO  POT1-REC
+                                 MOVE    "</a><br><br>" 
+                                                 TO      POT1-REC (P:12)
+                                 ADD     12      TO      P
                            ELSE
-                                 MOVE    '</a>&nbsp;&nbsp;&nbsp;' 
-                                                 TO     POT1-REC
+                                 MOVE    "</a>&nbsp;&nbsp;&nbsp;" 
+                                                 TO      POT1-REC (P:22)
+                                 ADD     22      TO      P
                            END-IF
 
                        WHEN OTHER
-                           MOVE    '</a>&nbsp;&nbsp;&nbsp;' TO  POT1-REC
+                           MOVE    "</a>&nbsp;&nbsp;&nbsp;" 
+                                             TO      POT1-REC (P:22)
+                           ADD     22        TO      P
                    END-EVALUATE
 
                WHEN WK-PIN1-LEN > 12
-                   MOVE    '</a><br><br>' TO   POT1-REC
+                   MOVE    "</a><br><br>" TO   POT1-REC (P:12)
+                   ADD     12          TO      P
 
       *    *** わ、を
                WHEN ( PIN1-REC (10:3) = X"E3828F" OR X"E38292")
@@ -4526,14 +5560,17 @@
                    IF    SW-WO  =  "Y"
       *    *** を
                      IF PIN1-REC (10:3) = X"E38292"
-                       MOVE    '</a><br><br>' TO   POT1-REC
+                       MOVE    "</a><br><br>" TO   POT1-REC (P:12)
+                       ADD     12          TO      P
                        MOVE    ZERO        TO      WK-LEFT-POS
                        MOVE    "Y"         TO      SW-WA
                      ELSE
-                       MOVE    '</a>'      TO      POT1-REC
+                       MOVE    "</a>"      TO      POT1-REC (P:4)
+                       ADD     4           TO      P
                      END-IF
                    ELSE
-                       MOVE    '</a><br><br>' TO   POT1-REC
+                       MOVE    "</a><br><br>" TO   POT1-REC (P:12)
+                       ADD     12          TO      P
                        MOVE    ZERO        TO      WK-LEFT-POS
                        MOVE    "Y"         TO      SW-WA
                    END-IF
@@ -4544,32 +5581,39 @@
                    IF    SW-DO  = "Y"
       *    *** ど
                      IF PIN1-REC (10:3) = X"E381A9"
-                        MOVE    '</a><br><br>'  TO      POT1-REC
+                        MOVE    "</a><br><br>" TO   POT1-REC (P:12)
+                        ADD     12          TO      P
                         MOVE    ZERO        TO      WK-LEFT-POS
                      ELSE
-                        MOVE    '</a>'      TO      POT1-REC
+                        MOVE    "</a>"      TO      POT1-REC (P:4)
+                        ADD     4           TO      P
                      END-IF
                    ELSE
-                       MOVE    '</a><br><br>'  TO      POT1-REC
+                       MOVE    "</a><br><br>" TO   POT1-REC (P:12)
+                       ADD     12          TO      P
                        MOVE    ZERO        TO      WK-LEFT-POS
                    END-IF
 
       *    *** あ、を
                WHEN ( PIN1-REC (10:3) >=  X"E38182" AND <= X"E38292" )
                   AND WK-PIN1-LEN =     12
-                   MOVE '</a>'     TO      POT1-REC
+                       MOVE    "</a>"      TO      POT1-REC (P:4)
+                       ADD     4           TO      P
 
       *    *** Ｚ
                WHEN PIN1-REC (10:3) =   X"EFBCBA"
                   AND WK-PIN1-LEN =     12
-                   MOVE '</a><br><br>' TO  POT1-REC
+                   MOVE "</a><br><br>" TO  POT1-REC (P:12)
+                   ADD     12          TO      P
 
       *    *** Ａ、Ｚ
                WHEN ( PIN1-REC (10:3) >=  X"EFBCA1" AND <= X"EFBCBA" )
                   AND WK-PIN1-LEN =     12
-                   MOVE '</a>'     TO      POT1-REC
+                       MOVE    "</a>"      TO      POT1-REC (P:4)
+                       ADD     4           TO      P
                WHEN OTHER
-                   MOVE    '</a><br><br>'      TO      POT1-REC
+                        MOVE    "</a><br><br>" TO   POT1-REC (P:12)
+                        ADD     12          TO      P
            END-EVALUATE
 
            WRITE   POT1-REC
@@ -4583,6 +5627,7 @@
 
            CLOSE   PIN1-F
                    PIN2-F
+                   PRM1-F
                    POT1-F
 
            MOVE    "CLOSE "    TO      WDE05-ID
@@ -4601,6 +5646,9 @@
            DISPLAY "WK-SITE-LEN-MAX   " WK-SITE-LEN-MAX
 
            DISPLAY WK-PGM-NAME " END"
+           MOVE    WK-PRM1-CNT TO      WK-PRM1-CNT-E
+           DISPLAY WK-PGM-NAME " PRM1 件数 = " WK-PRM1-CNT-E
+                   " (" WK-PRM1-F-NAME ")"
            MOVE    WK-PIN1-CNT2 TO     WK-PIN1-CNT2-E
            DISPLAY WK-PGM-NAME " PIN1 件数 = " WK-PIN1-CNT2-E
                    " (" WK-PIN1-F-NAME ")"

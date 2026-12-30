@@ -4434,6 +4434,8 @@
                                END-IF
                            END-PERFORM
                        END-IF
+                       MOVE    ","         TO      POT3-REC (K:1)
+                       ADD     1           TO      K
                      END-IF
            END-EVALUATE
 

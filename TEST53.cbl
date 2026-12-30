@@ -57,8 +57,7 @@
       *    *** (1:1)=%   タイトルＩＤ
       *    *** (2:2)=NN  TEST54 で横方向の表示数(通常は０８)
       *    *** (4:2)=II  TEST54の出力項目指定
-      *    *** (6:2)=AA  ACCEPT 入力値 (WK-FILE)
-      *    *** (8:1)=K   区分 (W:女性、M:男性等 通常はスペース)
+      *    *** (6:3)=AAA  ACCEPT 入力値 (WK-FILE)
       *    *** (9:NN)=TT タイトル名（１バイトスペース、カンマ含まず）
       *    ***           NNは任意の長さ
       *    *** (9+NN:1)=,最終カラムはカンマ
@@ -116,6 +115,7 @@
            03  I               BINARY-LONG SYNC VALUE ZERO.
            03  J               BINARY-LONG SYNC VALUE ZERO.
            03  K               BINARY-LONG SYNC VALUE ZERO.
+           03  K1              BINARY-LONG SYNC VALUE ZERO.
            03  L               BINARY-LONG SYNC VALUE ZERO.
            03  L1              BINARY-LONG SYNC VALUE ZERO.
            03  L2              BINARY-LONG SYNC VALUE ZERO.
@@ -170,10 +170,13 @@
                    CONTINUE
                WHEN 1
                    ACCEPT  WK-ACCEPT1 FROM ARGUMENT-VALUE
+                   DISPLAY WK-PGM-NAME " WK-ACCEPT1=" WK-ACCEPT1
       *    *** 入力値のチェックはしない
                WHEN 2
                    ACCEPT  WK-ACCEPT1 FROM ARGUMENT-VALUE
                    ACCEPT  WK-ACCEPT2 FROM ARGUMENT-VALUE
+                   DISPLAY WK-PGM-NAME " WK-ACCEPT1=" WK-ACCEPT1
+                   DISPLAY WK-PGM-NAME " WK-ACCEPT2=" WK-ACCEPT2
                WHEN OTHER
                    DISPLAY WK-PGM-NAME " WK-ARGUMENT-NUMBER ERROR="
                            WK-ARGUMENT-NUMBER
@@ -605,6 +608,18 @@
                    DISPLAY WK-FILE-NAME (65)
                    DISPLAY " "
 
+                   DISPLAY "066 TEST143.POT1"
+                   MOVE    "   MissAV 女優リスト ランク順"
+                               TO      WK-FILE-NAME (66)
+                   DISPLAY WK-FILE-NAME (66)
+                   DISPLAY " "
+
+                   DISPLAY "067 TEST53_actress_kr2.PIN1"
+                   MOVE    "   MissAV 美韓、韓国女優"
+                               TO      WK-FILE-NAME (67)
+                   DISPLAY WK-FILE-NAME (67)
+                   DISPLAY " "
+
                    ACCEPT  WK-FILE
                    IF      WK-FILE     =  
                              "001" OR "002" OR "003" OR "004" OR "005"
@@ -620,12 +635,13 @@
                           OR "051" OR "052" OR "053" OR "054" OR "055" 
                           OR "056" OR "057" OR "058" OR "059" OR "060" 
                           OR "061" OR "XXX" OR "063" OR "064" OR "065" 
+                          OR "066" OR "067"
                            DISPLAY "FILE-NAME="
                            DISPLAY WK-FILE-NAME (WK-FILE-9)
                            DISPLAY " FILE NAME OK ? Y(y)/N"
                            ACCEPT  SW-YES
                    ELSE
-                           DISPLAY " FILE NAME 001-065 INPUT"
+                           DISPLAY " FILE NAME 001-066 INPUT"
                    END-IF
            END-PERFORM
 
@@ -872,10 +888,17 @@
                    MOVE    "TEST53_SHOWA.idol.PIN1"
                                        TO     WK-PIN1-F-NAME
                WHEN "064"
-                   MOVE    "TEST53_girl_kr2.PIN1"
+      *             MOVE    "TEST53_girl_kr2.PIN1"
+                   MOVE    "TEST53_girl_kr3.PIN1"
                                        TO     WK-PIN1-F-NAME
                WHEN "065"
                    MOVE    "TEST139.POT1"
+                                       TO     WK-PIN1-F-NAME
+               WHEN "066"
+                   MOVE    "TEST143.POT1"
+                                       TO     WK-PIN1-F-NAME
+               WHEN "067"
+                   MOVE    "TEST53_actress_kr2.PIN1"
                                        TO     WK-PIN1-F-NAME
                WHEN OTHER
                    DISPLAY WK-PGM-NAME " WK-FILE ERROR WK-FILE=" WK-FILE
@@ -1003,6 +1026,8 @@
                AND  PIN1-REC (16:3) =  X"E8A18C"
       *    *** TEST103でジャパリで行を含むものあった為
                AND  WK-PIN1-LEN     =  18
+               AND  WK-FILE >= "001" 
+               AND  WK-FILE <= "004"
                    CONTINUE
       *    *** N位 カット (２行になってる)
                WHEN PIN1-REC (2:3) =   X"E4BD8D"
@@ -1169,13 +1194,21 @@
       *    *** 32=Youtube 動画サムネイル拡大
                    IF      WK-FILE        =       "032"
       *    *** ＭｉｓｓＡＶ
-                       AND PIN1-REC (3:18) =
+      *                 AND PIN1-REC (3:18) =
+                       IF  PIN1-REC (4:18) =
                            X"EFBCADEFBD89EFBD93EFBD93EFBCA1EFBCB6"
       *    *** 62=ＭｉｓｓＡＶ 動画サムネイル拡大
+                           MOVE    PIN1-REC (2:2) TO      POT1-REC (4:2)
                            MOVE    "062"          TO      POT1-REC (6:3)
+                           MOVE    PIN1-REC (4: ) TO      POT1-REC (9:)
+                       ELSE
+                           MOVE    PIN1-REC (4: ) TO      POT1-REC (9:)
+                       END-IF
+                   ELSE
+                           MOVE    PIN1-REC (3: ) TO      POT1-REC (9:)
                    END-IF
       *    *** 区分(7:1)、タイトル名(8:NN)は前のPGMから引き継ぐ
-                   MOVE    PIN1-REC (3: ) TO      POT1-REC (9:)
+      *             MOVE    PIN1-REC (3: ) TO      POT1-REC (9:)
 
       *    *** 32=Youtube 動画サムネイル拡大
       *    *** 34=ＤＭＭ 動画サムネイル拡大
@@ -1185,18 +1218,31 @@
                                             OR "056" OR "062"
       *    *** タイトルの後に０２か０５付ける
                            MOVE    WK-WIDTH    TO      
-                                   POT1-REC (WK-PIN1-LEN + 8:2)
+                                   POT1-REC (WK-PIN1-LEN + 7:2)
                    END-IF
 
                    EVALUATE TRUE
+      *    *** 01=
+
+      *    *** 01=ポピュラー音楽の音楽家一覧 (日本・グループ)
+      *    *** 02=ポピュラー音楽の音楽家一覧 (日本以外・グループ)
+      *    *** 03=ポピュラー音楽の音楽家一覧 (日本・個人)
+      *    *** 04=ポピュラー音楽の音楽家一覧 (日本以外・グループ)
+                      WHEN WK-FILE = "001" OR "002" OR "003" OR "004"
+                           MOVE    "S"            TO      POT1-REC (4:1)
       *    *** 横方向、表示数セット
+      *    *** 19=楽器分類別一覧
+      *    *** 20=クラシック作曲家一覧
+                      WHEN WK-FILE = "019" OR "020"
+                           MOVE    "10"        TO      POT1-REC (2:2)
       *    *** 23=お菓子系．ｃｏｍ
                       WHEN WK-FILE = "023"
                            MOVE    "03"        TO      POT1-REC (2:2)
       *    *** 28=expo_jam_2018
                       WHEN WK-FILE = "028"
+                           MOVE    "08"        TO      POT1-REC (2:2)
       *    *** 29=DMM 検索
-                                  OR "029"
+                      WHEN WK-FILE = "029"
       *    *** 21=XVI,22=DMM,30=XVIS
                                   OR "021" OR "022"
                                   OR "030"
@@ -1215,16 +1261,26 @@
       *    *** 47=中国系アーティスト一覧
       *    *** 48=中国系アーティスト２一覧
       *    *** 49=中国系アーティスト３一覧
-      *    *** 50=MissAV
-      *    *** 64=音韓、女性韓国アイドルグループ
                                   OR "035" OR "036" OR "037" OR "038"
                                   OR "039" OR "040" OR "041" OR "042"
-                                  OR "043" OR "044" OR "045" OR "046"
-                                  OR "047" OR "048" OR "049" OR "050"
-                                  OR "064"
+                                  OR "043" OR "044" OR "045" 
+      *                            OR "046"
+      *                            OR "047" OR "048" OR "049"
+      *                     MOVE    "06"        TO      POT1-REC (2:2)
+                           MOVE    "08"        TO      POT1-REC (2:2)
+                           MOVE    "S"         TO      POT1-REC (4:1)
+
+      *    *** 50=MissAV
+                      WHEN WK-FILE = "050"
       *    *** 65 みんなのAV.com 検索結果 画像拡大
-                                  OR "065"
+      *    *** 66 MissAV 女優リスト ランク順
+                                  OR "065" OR "066"
                            MOVE    "06"        TO      POT1-REC (2:2)
+
+                      WHEN WK-FILE = "064"
+      *    *** 64=音韓、女性韓国アイドルグループ
+                           MOVE    "02"        TO      POT1-REC (2:2)
+
       *    *** 32=Youtube 動画サムネイル拡大
       *    *** 34=DMM 動画サムネイル拡大
       *    *** 56=neko
@@ -1260,16 +1316,20 @@
                       WHEN WK-FILE = "009" OR "016" OR "017"
       *                     MOVE    "12"           TO      POT1-REC (2:2)
                            MOVE    "08"           TO      POT1-REC (2:2)
-                      WHEN WK-FILE = "002" OR "005" OR "007"
+                      WHEN WK-FILE = "002" OR "007"
       *                     MOVE    "10"           TO      POT1-REC (2:2)
                            MOVE    "08"           TO      POT1-REC (2:2)
+                      WHEN WK-FILE = "005"
+                           MOVE    "06"           TO      POT1-REC (2:2)
       *    *** 18 はYOUTUBE のみ、出力
                       WHEN WK-FILE = "018"
                            MOVE    "08"           TO      POT1-REC (2:2)
-                           MOVE    "YT"           TO      POT1-REC (4:2)
+                           MOVE    "Y"            TO      POT1-REC (4:1)
       *    *** 15 アイドル大図鑑 G OR N SET
                       WHEN WK-FILE = "015"
-                           MOVE    PIN1-REC (2:1) TO      POT1-REC (4:1)
+                           MOVE    "08"           TO      POT1-REC (2:2)
+                           MOVE    "S"            TO      POT1-REC (4:1)
+                           MOVE    PIN1-REC (2:1) TO      POT1-REC (5:1)
       *    *** 11 は芸能人（女性・男性）　追加
                       WHEN WK-FILE = "011"
                            MOVE
@@ -1316,9 +1376,48 @@
                            OR "056"
                            OR "062"
       *    *** 65 みんなのAV.com 検索結果 画像拡大
+      *    *** 66 MissAV 女優リスト ランク順
                            OR "065"
+                           OR "066"
                    COMPUTE I = WK-PIN1-LEN + 1
                    MOVE    ","         TO      PIN1-REC (I:1)
+
+                   WRITE   POT1-REC    FROM    PIN1-REC
+                   ADD     1           TO      WK-POT1-CNT
+
+      *    *** 67=美韓、韓国女優
+      *    *** XXX(YYY) 括弧付き名前そのまま出力
+               WHEN WK-FILE = "067"
+                   WRITE   POT1-REC    FROM    PIN1-REC
+                   ADD     1           TO      WK-POT1-CNT
+
+      *    *** 01=ポピュラー音楽の音楽家一覧 (日本・グループ)
+      *    *** 02=ポピュラー音楽の音楽家一覧 (日本以外・グループ)
+      *    *** 03=ポピュラー音楽の音楽家一覧 (日本・個人)
+      *    *** 04=ポピュラー音楽の音楽家一覧 (日本以外・グループ)
+               WHEN WK-FILE = "001" OR "002" OR "003" OR "004"
+                   PERFORM VARYING K1 FROM 1 BY 1
+                   UNTIL K1 > WK-PIN1-LEN
+      *    *** 最初の） OR ) まで ","にする
+      *    *** （
+                     EVALUATE TRUE
+                         WHEN PIN1-REC (K1:3) = X"EFBC88"
+                           MOVE    "  ,"       TO     PIN1-REC (K1:3)
+      *    *** (
+                         WHEN PIN1-REC (K1:1) = "("
+                           MOVE    ","         TO     PIN1-REC (K1:1)
+      *    *** ）
+                         WHEN PIN1-REC (K1:3) = X"EFBC89"
+                           MOVE    "  ,"       TO     PIN1-REC (K1:3)
+                           MOVE    WK-PIN1-LEN TO     K1
+      *    *** )
+                         WHEN PIN1-REC (K1:1) = ")"
+                           MOVE    ","         TO     PIN1-REC (K1:1)
+                           MOVE    WK-PIN1-LEN TO     K1
+                         WHEN OTHER
+                           CONTINUE
+                     END-EVALUATE
+                   END-PERFORM
 
                    WRITE   POT1-REC    FROM    PIN1-REC
                    ADD     1           TO      WK-POT1-CNT

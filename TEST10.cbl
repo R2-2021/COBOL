@@ -60,7 +60,8 @@
        01  PIN1-REC.
       *     03  FILLER          PIC  X(65536).
       *     03  FILLER          PIC  X(10000000).
-           03  FILLER          PIC  X(40000).
+      *     03  FILLER          PIC  X(40000).
+           03  FILLER          PIC  X(1000000).
 
        FD  PIN2-F
            LABEL RECORDS ARE STANDARD.
@@ -71,7 +72,7 @@
        FD  POT1-F
            LABEL RECORDS ARE STANDARD.
        01  POT1-REC.
-           03  FILLER          PIC  X(10000).
+           03  FILLER          PIC  X(20000).
 
        FD  POT2-F
            LABEL RECORDS ARE STANDARD.
@@ -124,7 +125,8 @@
            03  WK-ACCEPT1       PIC  X(100) VALUE SPACE.
 
       * 01  WK-PIN1-REC         PIC  X(10000000) VALUE SPACE.
-       01  WK-PIN1-REC         PIC  X(40000) VALUE SPACE.
+      * 01  WK-PIN1-REC         PIC  X(40000) VALUE SPACE.
+       01  WK-PIN1-REC         PIC  X(1000000) VALUE SPACE.
 
        01  WK-Buf-L            BINARY-LONG SYNC VALUE 10.
 
@@ -216,8 +218,10 @@
            END-IF
 
            IF      WK-ARGUMENT-NUMBER = 1
-               MOVE    WK-ACCEPT1  TO      WK-PIN1-F-NAME
-           ELSE
+      *         MOVE    WK-ACCEPT1  TO      WK-PIN1-F-NAME
+               MOVE    WK-ACCEPT1  TO      PIN2-REC
+           END-IF
+      *     ELSE
              IF      PIN2-YYYYMM =       SPACE
                    CONTINUE
              ELSE
@@ -236,7 +240,7 @@
                    END-IF
                END-IF
              END-IF
-           END-IF
+      *     END-IF
 
            OPEN    INPUT       PIN1-F
            IF      WK-PIN1-STATUS NOT =  ZERO
@@ -289,8 +293,10 @@
                    IF      WK-PIN1-LEN >       WK-PIN1-LEN-MAX
                        MOVE    WK-PIN1-LEN TO      WK-PIN1-LEN-MAX
                    END-IF
-                   IF      WK-PIN1-LEN-MAX >= 40000
-                       DISPLAY WK-PGM-NAME " WK-PIN1-LEN OVER 40000 =< "
+      *             IF      WK-PIN1-LEN-MAX >= 40000
+                   IF      WK-PIN1-LEN-MAX >= 1000000
+      *                 DISPLAY WK-PGM-NAME " WK-PIN1-LEN OVER 40000 =< "
+                     DISPLAY WK-PGM-NAME " WK-PIN1-LEN OVER 1000000 =< "
                                    WK-PIN1-LEN
                            STOP    RUN
                    END-IF
@@ -443,9 +449,11 @@
                            IF      L > WK-POT1-LEN-MAX
                                MOVE L TO WK-POT1-LEN-MAX
                            END-IF
-                           IF      WK-POT1-LEN-MAX >= 10000
+      *                     IF      WK-POT1-LEN-MAX >= 10000
+                           IF      WK-POT1-LEN-MAX >= 20000
                                    DISPLAY WK-PGM-NAME " WK-POT1-LEN"
-                                           " OVER 10000 <"
+      *                                     " OVER 10000 <"
+                                           " OVER 20000 <"
                                            WK-POT1-LEN-MAX
                                    STOP    RUN
                            END-IF
@@ -581,22 +589,22 @@
            DISPLAY WK-PGM-NAME " END"
 
            MOVE    WK-PIN1-LEN-MAX TO  WK-PIN1-LEN-MAX-E
-           DISPLAY WK-PGM-NAME " PIN1 ÚÝ¸Þ½= " WK-PIN1-LEN-MAX-E
+           DISPLAY WK-PGM-NAME " PIN1 ’·‚³ = " WK-PIN1-LEN-MAX-E
 
            MOVE    WK-POT1-LEN-MAX TO  WK-POT1-LEN-MAX-E
-           DISPLAY WK-PGM-NAME " POT1 ÚÝ¸Þ½= " WK-POT1-LEN-MAX-E
+           DISPLAY WK-PGM-NAME " POT1 ’·‚³ = " WK-POT1-LEN-MAX-E
 
            MOVE    WK-PIN1-CNT TO      WK-PIN1-CNT-E
-           DISPLAY WK-PGM-NAME " PIN1 ¹Ý½³ = " WK-PIN1-CNT-E
+           DISPLAY WK-PGM-NAME " PIN1 Œ” = " WK-PIN1-CNT-E
                    " (" WK-PIN1-F-NAME ")"
            MOVE    WK-PIN2-CNT TO      WK-PIN2-CNT-E
-           DISPLAY WK-PGM-NAME " PIN2 ¹Ý½³ = " WK-PIN2-CNT-E
+           DISPLAY WK-PGM-NAME " PIN2 Œ” = " WK-PIN2-CNT-E
                    " (" WK-PIN2-F-NAME ")"
            MOVE    WK-POT1-CNT TO      WK-POT1-CNT-E
-           DISPLAY WK-PGM-NAME " POT1 ¹Ý½³ = " WK-POT1-CNT-E
+           DISPLAY WK-PGM-NAME " POT1 Œ” = " WK-POT1-CNT-E
                    " (" WK-POT1-F-NAME ")"
            MOVE    WK-POT2-CNT TO      WK-POT2-CNT-E
-           DISPLAY WK-PGM-NAME " POT2 ¹Ý½³ = " WK-POT2-CNT-E
+           DISPLAY WK-PGM-NAME " POT2 Œ” = " WK-POT2-CNT-E
                    " (" WK-POT2-F-NAME ")"
 
            MOVE    "E"         TO      WDT-DATE-TIME-ID

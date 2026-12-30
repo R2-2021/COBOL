@@ -29,7 +29,9 @@
       *    *** 不要なジャパリを削除して、TEST70..POT1 に置き換え
       *    *** TEST53 TEST54 を実行する
       *    ***
-      *    *** JOB TEST10   TESTXX   TEST84
+      *    *** JOB TEST10  #bookmarks.html.xvi
+      *    ***        |
+      *    ***        |     TESTXX   TEST84
       *    ***        |        |        |
       *    ***        |--------|--------|
       *    ***     TEST70

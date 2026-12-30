@@ -27,17 +27,14 @@
 
       *    *** アニメ作品データ　ＵＴＦ８
        SELECT PIN1-F           ASSIGN   WK-PIN1-F-NAME
-                               STATUS   WK-PIN1-STATUS
            ORGANIZATION LINE   SEQUENTIAL.
 
       *    *** X,instagram データ　未使用
        SELECT PIN2-F           ASSIGN   WK-PIN2-F-NAME
-                               STATUS   WK-PIN2-STATUS
            ORGANIZATION LINE   SEQUENTIAL.
 
       *    *** HTML データ
        SELECT POT1-F           ASSIGN   WK-POT1-F-NAME
-                               STATUS   WK-POT1-STATUS
            ORGANIZATION LINE   SEQUENTIAL.
 
        DATA                    DIVISION.
@@ -74,15 +71,11 @@
       *    03  WK-POT1-F-NAME  PIC  X(032) VALUE "TEST50.POT1".
       *     03  WK-POT1-F-NAME  PIC  X(032) VALUE "indexanime.html".
            03  WK-POT1-F-NAME.
-             05 PIC X(023) VALUE "C:\Users\koko\OneDrive\".
+             05 PIC X(023) VALUE "C:/Users/koko/OneDrive/".
              05 PIC X(012) VALUE "ドキュメント".
-             05 PIC X(013) VALUE "\HTML\YouTube".
+             05 PIC X(013) VALUE "/HTML/YouTube".
              05 PIC X(004) VALUE "声優".
-             05 PIC X(016) VALUE "\indexanime.html".
-
-           03  WK-PIN1-STATUS  PIC  9(002) VALUE ZERO.
-           03  WK-PIN2-STATUS  PIC  9(002) VALUE ZERO.
-           03  WK-POT1-STATUS  PIC  9(002) VALUE ZERO.
+             05 PIC X(016) VALUE "/indexanime.html".
 
            03  WK-PIN1-EOF     PIC  X(001) VALUE LOW-VALUE.
            03  WK-PIN2-EOF     PIC  X(001) VALUE LOW-VALUE.
@@ -124,6 +117,12 @@
            03  WK-IMG-LEN      BINARY-LONG SYNC VALUE ZERO.
            03  WK-DD-SHO       BINARY-LONG SYNC VALUE ZERO.
            03  WK-DD-AMARI     BINARY-LONG SYNC VALUE ZERO.
+           03  WK-TITLE2-LEN   BINARY-LONG SYNC VALUE ZERO.
+           03  WK-SITE1-LEN    BINARY-LONG SYNC VALUE ZERO.
+           03  WK-SITE2-LEN    BINARY-LONG SYNC VALUE ZERO.
+           03  WK-SITE3-LEN    BINARY-LONG SYNC VALUE ZERO.
+           03  WK-SITE4-LEN    BINARY-LONG SYNC VALUE ZERO.
+           03  WK-SITE5-LEN    BINARY-LONG SYNC VALUE ZERO.
            03  WK-OLD-YYYY     PIC  X(004) VALUE LOW-VALUE.
            03  WK-PREV-X.
              05  WK-PREV       PIC  9(003) VALUE ZERO.
@@ -170,15 +169,20 @@
            03  J               BINARY-LONG SYNC VALUE ZERO.
            03  J2              BINARY-LONG SYNC VALUE ZERO.
            03  K               BINARY-LONG SYNC VALUE ZERO.
+           03  L               BINARY-LONG SYNC VALUE ZERO.
+           03  P               BINARY-LONG SYNC VALUE ZERO.
 
        01  TBL-AREA.
            03  TBL01-AREA      OCCURS 1000
                                ASCENDING KEY IS TBL01-TITLE
                                INDEXED BY TBL01-IDX.
              05  TBL01-TITLE   PIC  X(100) VALUE HIGH-VALUE.
+             05  TBL01-TITLE-LEN BINARY-LONG SYNC VALUE ZERO.
       *    *** PIN2 X,instagram
              05  TBL01-SITE    OCCURS 5
                                PIC  X(256) VALUE SPACE.
+             05  TBL01-SITE-LEN OCCURS 5
+                               BINARY-LONG SYNC VALUE ZERO.
 
        01  SW-AREA.
            03  SW-SEARCH       PIC  X(001) VALUE "N".
@@ -275,25 +279,8 @@
            CALL    "DATETIME"  USING   WDT-DATETIME-AREA
 
            OPEN    INPUT       PIN1-F
-           IF      WK-PIN1-STATUS NOT =  ZERO
-                   DISPLAY WK-PGM-NAME " PIN1-F OPEN ERROR STATUS="
-                           WK-PIN1-STATUS
-                   STOP    RUN
-           END-IF
-
-           OPEN    INPUT       PIN2-F
-           IF      WK-PIN2-STATUS NOT =  ZERO
-                   DISPLAY WK-PGM-NAME " PIN2-F OPEN ERROR STATUS="
-                           WK-PIN2-STATUS
-                   STOP    RUN
-           END-IF
-
-           OPEN    OUTPUT      POT1-F
-           IF      WK-POT1-STATUS NOT =  ZERO
-                   DISPLAY WK-PGM-NAME " POT1-F OPEN ERROR STATUS="
-                           WK-POT1-STATUS
-                   STOP    RUN
-           END-IF
+                               PIN2-F
+                   OUTPUT      POT1-F
 
            MOVE    "O"         TO      WFD-ID
            MOVE    WK-PGM-NAME TO      WFD-PGM
@@ -313,7 +300,6 @@
       *    *** READ PIN1
        S020-10.
 
-           READ    PIN1-F
 
            MOVE    SPACE       TO      WK-YYYY
                                        WK-MM
@@ -325,8 +311,11 @@
            MOVE    ZERO        TO      WK-TITLE-LEN
                                        WK-SITE-LEN
                                        WK-IMG-LEN
+           READ    PIN1-F
+               AT  END
+                   MOVE    HIGH-VALUE  TO      WK-PIN1-EOF
+               NOT  AT  END
 
-           IF      WK-PIN1-STATUS =    ZERO
                    IF      SW-FIRST    =       "N"
                        ADD     1           TO      WK-PIN1-CNT
                    END-IF
@@ -339,23 +328,13 @@
                            WK-TITLE    COUNT WK-TITLE-LEN
                            WK-SITE     COUNT WK-SITE-LEN
                            WK-IMG      COUNT WK-IMG-LEN
-           ELSE
-               IF  WK-PIN1-STATUS =    10
-                   MOVE    HIGH-VALUE  TO      WK-PIN1-EOF
-               ELSE
-                   DISPLAY WK-PGM-NAME " PIN1-F READ ERROR STATUS="
-                           WK-PIN1-STATUS
-                   STOP    RUN
-               END-IF
-           END-IF
+           END-READ
            .
        S020-EX.
            EXIT.
 
       *    *** READ PIN2
        S030-10.
-
-           READ    PIN2-F
 
            MOVE    SPACE       TO      WK-TITLE2
                                        WK-SITE1
@@ -364,28 +343,29 @@
                                        WK-SITE4
                                        WK-SITE5
 
-           IF      WK-PIN2-STATUS =    ZERO
+           MOVE    ZERO        TO      WK-TITLE2-LEN
+                                       WK-SITE1-LEN
+                                       WK-SITE2-LEN
+                                       WK-SITE3-LEN
+                                       WK-SITE4-LEN
+                                       WK-SITE5-LEN
+           READ    PIN2-F
+               AT  END
+                   MOVE    HIGH-VALUE  TO      WK-PIN2-EOF
+               NOT  AT  END
                    ADD     1           TO      WK-PIN2-CNT
 
       *    *** 256バイトまでしか入らない
                    UNSTRING PIN2-REC
                            DELIMITED BY ","
                            INTO
-                           WK-TITLE2
-                           WK-SITE1
-                           WK-SITE2
-                           WK-SITE3
-                           WK-SITE4
-                           WK-SITE5
-           ELSE
-               IF  WK-PIN2-STATUS =    10
-                   MOVE    HIGH-VALUE  TO      WK-PIN2-EOF
-               ELSE
-                   DISPLAY WK-PGM-NAME " PIN2-F READ ERROR STATUS="
-                           WK-PIN2-STATUS
-                   STOP    RUN
-               END-IF
-           END-IF
+                           WK-TITLE2 COUNT WK-TITLE2-LEN
+                           WK-SITE1  COUNT WK-SITE1-LEN
+                           WK-SITE2  COUNT WK-SITE2-LEN
+                           WK-SITE3  COUNT WK-SITE3-LEN
+                           WK-SITE4  COUNT WK-SITE4-LEN
+                           WK-SITE5  COUNT WK-SITE5-LEN
+           END-READ
            .
        S030-EX.
            EXIT.
@@ -406,6 +386,13 @@
            MOVE    WK-SITE4    TO      TBL01-SITE  (TBL01-IDX 4)
            MOVE    WK-SITE5    TO      TBL01-SITE  (TBL01-IDX 5)
 
+           MOVE    WK-TITLE2-LEN TO    TBL01-TITLE-LEN (TBL01-IDX)
+           MOVE    WK-SITE1-LEN TO     TBL01-SITE-LEN  (TBL01-IDX 1)
+           MOVE    WK-SITE2-LEN TO     TBL01-SITE-LEN  (TBL01-IDX 2)
+           MOVE    WK-SITE3-LEN TO     TBL01-SITE-LEN  (TBL01-IDX 3)
+           MOVE    WK-SITE4-LEN TO     TBL01-SITE-LEN  (TBL01-IDX 4)
+           MOVE    WK-SITE5-LEN TO     TBL01-SITE-LEN  (TBL01-IDX 5)
+
            SET     TBL01-IDX   UP  BY  1
            .
        S032-EX.
@@ -414,12 +401,12 @@
       *    *** WRITE POT1 (HTML 前データ出力)
        S050-10.
 
-           MOVE    "<DOCTYPE html>"
+           MOVE    "<!DOCTYPE html>"
                                TO      POT1-REC
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
-           MOVE    "<html>"
+           MOVE    "<html lang='ja'>"
                                TO      POT1-REC
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
@@ -429,7 +416,7 @@
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
-           MOVE    '<meta charset="utf-8">'
+           MOVE    "<meta charset='utf-8'>"
                                TO      POT1-REC
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
@@ -447,7 +434,7 @@
            ADD     1           TO      WK-POT1-CNT
 
            MOVE
-           '<link rel="stylesheet" type="text/css" href="mystyle.css">'
+           "<link rel='stylesheet' type='text/css' href='mystyle.css'>"
                                TO      POT1-REC
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
@@ -477,11 +464,10 @@
            ADD     1           TO      WK-POT1-CNT
 
            MOVE
-      *     '<img src="C:\Users\koko\OneDrive\Hackadoll\'
-           '<img src="Hackadoll\'
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+      *     '<img src="C:/Users/koko/OneDrive/Hackadoll/'
+           "<img src='Hackadoll/"
+                               TO      POT1-REC (1:)
+           MOVE    21          TO      P
 
            MOVE    "RND"       TO      WCR-ID
            MOVE    99          TO      WCR-IDX
@@ -514,24 +500,20 @@
            MOVE    "S"         TO      WDE06-ID
            MOVE    WK-NUM      TO      WDE06-NUM
            CALL    "DECODE06"  USING   WDE06-AREA
-           MOVE    WDE06-FILE  TO      POT1-REC
+           MOVE    WDE06-FILE  TO      POT1-REC (P:12)
+           ADD     12          TO      P
 
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    "' alt=''"  TO      POT1-REC (P:8)
+           ADD     8           TO      P
 
-           MOVE    '" alt=""'
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+      *     MOVE    " style='position:relative; left:400px;"
+           MOVE    " style='float:right; "
+                               TO      POT1-REC (P:21)
+           ADD     21          TO      P
 
-      *     MOVE    '" style="position:relative; left:400px;'
-           MOVE    '" style="float:right; '
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    " width:400; height:auto; ' ><br>"
+                               TO      POT1-REC (P:32)
 
-           MOVE    ' width:400; height:auto; " ><br>'
-                               TO      POT1-REC
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
            .
@@ -542,18 +524,8 @@
        S060-10.
 
            CLOSE   PIN1-F
-           IF      WK-PIN1-STATUS NOT =  ZERO
-                   DISPLAY WK-PGM-NAME " PIN1-F CLOSE ERROR STATUS="
-                           WK-PIN1-STATUS
-                   STOP    RUN
-           END-IF
 
            OPEN    INPUT       PIN1-F
-           IF      WK-PIN1-STATUS NOT =  ZERO
-                   DISPLAY WK-PGM-NAME " PIN1-F OPEN ERROR STATUS="
-                           WK-PIN1-STATUS
-                   STOP    RUN
-           END-IF
 
            MOVE    LOW-VALUE   TO      WK-PIN1-EOF
            MOVE    "N"         TO      SW-FIRST
@@ -564,7 +536,7 @@
       *    *** WRITE POT1 (HTML 後データ出力)
        S070-10.
 
-           MOVE    '</tr></table><a href="#top">TOP</a></body></html>'
+           MOVE    "</tr></table><a href='#top'>TOP</a></body></html>"
                                TO      POT1-REC
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
@@ -591,82 +563,77 @@
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
-           MOVE    '<p class="welcome">'
+           MOVE    "<p class='welcome8'>"
                                TO      POT1-REC
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
-           MOVE    '<a href="'
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    "<a href='" TO      POT1-REC (1:)
+           MOVE    10          TO      P
 
-           MOVE    WK-SITE     TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    WK-SITE-LEN TO      L
+           MOVE    WK-SITE     TO      POT1-REC (P:L)
+           ADD     L           TO      P
 
-           MOVE    '">'        TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    "'>"        TO      POT1-REC (P:2)
+           ADD     2           TO      P
 
-      *     MOVE    '<img src="image\'        TO      POT1-REC
            IF      WK-IMG (1:1) =      SPACE
                    MOVE 
-                   '<img src="C:\Users\koko\Pictures\anime\animate'
-                               TO      POT1-REC
-                   MOVE    PIN1-REC (1:4) TO   POT1-REC (47:4)
-                   MOVE    PIN1-REC (6:2) TO   POT1-REC (51:2)
-                   MOVE    "\"         TO      POT1-REC (53:1)
+                   "<img src='C:/Users/koko/Pictures/anime/animate"
+                               TO      POT1-REC (P:46)
+                   ADD     46          TO      P
 
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    PIN1-REC (1:4) TO   POT1-REC (P:4)
+                   ADD     4           TO      P
 
-                   MOVE    WK-TITLE    TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    PIN1-REC (6:2) TO   POT1-REC (P:2)
+                   ADD     2           TO      P
 
-                   MOVE    '.jpg" alt="'        TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "/"         TO      POT1-REC (P:1)
+                   ADD     1           TO      P
 
-                   MOVE    WK-TITLE    TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    WK-TITLE-LEN TO     L
+                   MOVE    WK-TITLE    TO      POT1-REC (P:L)
+                   ADD     L           TO      P
 
-                   MOVE    '.jpg" class="welcome"><br><br>'
-                               TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    ".jpg' alt='" TO    POT1-REC (P:11)
+                   ADD     11          TO      P
+
+                   MOVE    WK-TITLE-LEN TO     L
+                   MOVE    WK-TITLE    TO      POT1-REC (P:L)
+                   ADD     L           TO      P
+
+                   MOVE    ".jpg' class='welcome8'><br><br>"
+                                       TO      POT1-REC (P:31)
+                   ADD     31          TO      P
            ELSE
-                   MOVE    '<img src="' TO     POT1-REC
+                   MOVE    "<img src='" TO     POT1-REC (P:10)
+                   ADD     10          TO      P
 
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    WK-IMG-LEN  TO      L
+                   MOVE    WK-IMG      TO      POT1-REC (P:L)
+                   ADD     L           TO      P
 
-                   MOVE    WK-IMG      TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "' loading='lazy' alt='"   
+                                       TO      POT1-REC (P:22)
+                   ADD     22          TO      P
 
-                   MOVE    '" loading="lazy" alt="'   
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    WK-TITLE-LEN TO     L
+                   MOVE    WK-TITLE    TO      POT1-REC (P:L)
+                   ADD     L           TO      P
 
-                   MOVE    WK-TITLE    TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-                   MOVE    '.jpg" class="welcome"><br><br>'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    ".jpg' class='welcome8'><br><br>"
+                                       TO      POT1-REC (P:31)
+                   ADD     31          TO      P
            END-IF
 
-           MOVE    WK-TITLE    TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    WK-TITLE-LEN TO     L
+           MOVE    WK-TITLE    TO      POT1-REC (P:L)
+           ADD     L           TO      P
 
-           MOVE    "<br></a>"  TO      POT1-REC
+           MOVE    "<br></a>"  TO      POT1-REC (P:8)
+
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
@@ -674,70 +641,69 @@
 
       *    *** YouTube
            MOVE
-           '<a href="https://www.youtube.com/results?search_query='
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           "<a href='https://www.youtube.com/results?search_query="
+                               TO      POT1-REC (1:)
+           MOVE    55          TO      P
 
-           MOVE    WK-TITLE-LEN TO     WDE03-BUF1-LEN
-           CALL    "DECODE03"  USING   WK-TITLE
-                                       WDE03-BUF1-LEN
-                                       WDE03-BUF2
+      *    *** % セット止める
+      *     MOVE    WK-TITLE-LEN TO     WDE03-BUF1-LEN
+      *     CALL    "DECODE03"  USING   WK-TITLE
+      *                                 WDE03-BUF1-LEN
+      *                                 WDE03-BUF2
 
-           MOVE    SPACE       TO      POT1-REC
-           MOVE    ZERO        TO      J2
-           PERFORM VARYING J FROM 1 BY 1
-                   UNTIL J > WK-TITLE-LEN
-                   ADD     1           TO      J2
-                   MOVE    "%"         TO      POT1-REC (J2:1)
-                   ADD     1           TO      J2
-                   MOVE    WDE03-BUF2-L (J) TO POT1-REC (J2:1)
-                   ADD     1           TO      J2
-                   MOVE    WDE03-BUF2-R (J) TO POT1-REC (J2:1)
-           END-PERFORM
+      *     MOVE    SPACE       TO      POT1-REC
+      *     MOVE    ZERO        TO      J2
+      *     PERFORM VARYING J FROM 1 BY 1
+      *             UNTIL J > WK-TITLE-LEN
+      *             ADD     1           TO      J2
+      *             MOVE    "%"         TO      POT1-REC (J2:1)
+      *             ADD     1           TO      J2
+      *             MOVE    WDE03-BUF2-L (J) TO POT1-REC (J2:1)
+      *             ADD     1           TO      J2
+      *             MOVE    WDE03-BUF2-R (J) TO POT1-REC (J2:1)
+      *     END-PERFORM
 
-           WRITE   POT1-REC
-           MOVE    POT1-REC    TO      WK-KENSAKU
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    WK-TITLE-LEN TO     L
+           MOVE    WK-TITLE    TO      POT1-REC (P:L)
+           ADD     L           TO      P
 
-           MOVE    '"><br>YouTube</a>' 
-                               TO      POT1-REC
+           MOVE    "'><br>YouTube</a>" 
+                               TO      POT1-REC (P:17)
+
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
 
 
       *    *** google
-           MOVE
-                   '<a href="https://www.google.co.jp/search?q='
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    "<a href='https://www.google.co.jp/search?q="
+                               TO      POT1-REC (1:)
+           MOVE    44          TO      P
 
-           MOVE    WK-KENSAKU  TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    WK-TITLE-LEN TO     L
+           MOVE    WK-TITLE    TO      POT1-REC (P:L)
+           ADD     L           TO      P
 
-           MOVE    '"><br><br>google</a>'
-                               TO      POT1-REC
+           MOVE    "'><br><br>google</a>"
+                               TO      POT1-REC (P:20)
+
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
 
 
       *    *** wiki
-           MOVE
-                   '<a href="https://ja.wikipedia.org/wiki/'
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    "<a href='https://ja.wikipedia.org/wiki/"
+                               TO      POT1-REC (1:)
+           MOVE    40          TO      P
 
-           MOVE    WK-KENSAKU  TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    WK-TITLE-LEN TO     L
+           MOVE    WK-TITLE    TO      POT1-REC (P:L)
+           ADD     L           TO      P
 
-           MOVE    '"><br><br>wiki</a>'
-                               TO      POT1-REC
+           MOVE    "'><br><br>wiki</a>"
+                               TO      POT1-REC (P:18)
+
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
@@ -745,16 +711,16 @@
 
       *    *** netflix
            MOVE    "<a href='https://www.netflix.com/search?q="
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+                               TO      POT1-REC (1:)
+           MOVE    43          TO      P
 
-           MOVE    WK-KENSAKU  TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    WK-TITLE-LEN TO     L
+           MOVE    WK-TITLE    TO      POT1-REC (P:L)
+           ADD     L           TO      P
 
            MOVE    "'><br><br>netflix 1</a>"
-                               TO      POT1-REC
+                               TO      POT1-REC (P:23)
+
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
@@ -773,49 +739,51 @@
                PERFORM VARYING K FROM 1 BY 1
                        UNTIL K > 5
                  IF      TBL01-SITE (TBL01-IDX K) (1:1) NOT = SPACE
-                   MOVE    '<a href="' TO      POT1-REC
+                   MOVE    "<a href='" TO      POT1-REC (1:)
+                   MOVE    10          TO      P
 
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    TBL01-SITE-LEN (TBL01-IDX K) TO L
+                   MOVE    TBL01-SITE (TBL01-IDX K) TO POT1-REC (P:L)
+                   ADD     L           TO      P
 
-                   MOVE    TBL01-SITE (TBL01-IDX K) TO POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "'><br><br>" TO     POT1-REC (P:10)
+                   ADD     10          TO      P
 
-                   MOVE    '"><br><br>' TO     POT1-REC
-
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-                   IF      TBL01-SITE (TBL01-IDX K) (1:20) = 
+                   IF      TBL01-SITE (TBL01-IDX K) (1:14) = 
                            "https://x.com/"
-                           MOVE    "X"         TO      POT1-REC
+                           MOVE    "X"         TO      POT1-REC (P:1)
+                           ADD     1           TO      P
                    ELSE
                        IF      TBL01-SITE (TBL01-IDX K) (1:26) = 
                            "https://www.instagram.com/"
-                           MOVE    "instagram" TO      POT1-REC
+                           MOVE    "instagram" TO      POT1-REC (P:9)
+                           ADD     9           TO      P
                        ELSE
-      *                     MOVE    "other"     TO      POT1-REC
                            EVALUATE TRUE
                                WHEN TBL01-SITE (TBL01-IDX K) (1:7) =
                                     "http://"
-                                   MOVE TBL01-SITE (TBL01-IDX K) (8:18)
-                                               TO      POT1-REC
+                                   COMPUTE L = TBL01-SITE-LEN 
+                                               (TBL01-IDX K) - 7
+                                   MOVE TBL01-SITE (TBL01-IDX K) (8:L)
+                                               TO      POT1-REC (P:L)
+                                   ADD     L           TO      P
                                WHEN TBL01-SITE (TBL01-IDX K) (1:8) =
                                     "https://"
-                                   MOVE TBL01-SITE (TBL01-IDX K) (9:18)
-                                               TO      POT1-REC
+                                   COMPUTE L = TBL01-SITE-LEN 
+                                               (TBL01-IDX K) - 8
+                                   MOVE TBL01-SITE (TBL01-IDX K) (9:L)
+                                               TO      POT1-REC (P:L)
+                                   ADD     L           TO      P
                                WHEN OTHER
-                                   MOVE TBL01-SITE (TBL01-IDX K) (1:18)
-                                               TO      POT1-REC
+                                  MOVE TBL01-SITE-LEN (TBL01-IDX K) TO L
+                                   MOVE TBL01-SITE (TBL01-IDX K) (1:L)
+                                               TO      POT1-REC (P:L)
+                                   ADD     L           TO      P
                            END-EVALUATE
                        END-IF
                    END-IF
 
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
-
-                   MOVE    '</a>'      TO      POT1-REC
+                   MOVE    "</a>"      TO      POT1-REC (P:4)
 
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
@@ -824,7 +792,8 @@
                END-PERFORM
            END-IF
 
-           MOVE    "</p></td>" TO      POT1-REC
+           MOVE    "</p></td>" TO      POT1-REC (1:)
+
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
@@ -835,44 +804,46 @@
       *    *** #NNN レコード編集1
        S110-10.
 
-           MOVE    '<h2><br><a name="   ">'
-                               TO      POT1-REC
+           MOVE    "<h2><br><a name='   '>"
+                               TO      POT1-REC (1:)
            MOVE    PIN1-REC (2:3) TO   POT1-REC (18:3)
                                        WK-PREV-X
                                        WK-NEXT-X
+           MOVE    23          TO      P
            ADD     -1          TO      WK-PREV
            IF      WK-PREV     =       ZERO
                    MOVE    1           TO      WK-PREV
            END-IF
            ADD     1           TO      WK-NEXT
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
 
-           MOVE    PIN1-REC (9:) TO    POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           COMPUTE L = WK-PIN1-LEN - 8
+           MOVE    PIN1-REC (9:) TO    POT1-REC (P:L)
+           ADD     L           TO      P
 
       *     MOVE    "</a></h2><table border='1'><tr>"
       *                         TO      POT1-REC
 
-           MOVE    "</a>"      TO      POT1-REC
+           MOVE    "</a>"      TO      POT1-REC (P:4)
+
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
-           MOVE    '&nbsp;&nbsp;&nbsp;<a href="#    ">PREV</a>'
-                               TO      POT1-REC
-           MOVE    WK-PREV-X   TO      POT1-REC (29:4)
+           MOVE    "&nbsp;&nbsp;&nbsp;<a href='#   '>PREV</a>"
+                               TO      POT1-REC (1:)
+           MOVE    WK-PREV-X   TO      POT1-REC (29:3)
+
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
-           MOVE    '&nbsp;&nbsp;&nbsp;<a href="#    ">NEXT</a>'
-                               TO      POT1-REC
-           MOVE    WK-NEXT-X   TO      POT1-REC (29:4)
+           MOVE    "&nbsp;&nbsp;&nbsp;<a href='#   '>NEXT</a>"
+                               TO      POT1-REC (1:)
+           MOVE    WK-NEXT-X   TO      POT1-REC (29:3)
+
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
            MOVE    "</h2><table border='1'><tr>"
-                               TO      POT1-REC
+                               TO      POT1-REC (1:)
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
@@ -884,15 +855,16 @@
       *    *** #NNN レコード編集2
        S120-10.
 
-           MOVE    '</tr></table><a href="#top">TOP</a>'
-                               TO      POT1-REC
+           MOVE    "</tr></table><a href='#top'>TOP</a>"
+                               TO      POT1-REC (1:)
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
       *    *** <br> １つだと、自動的に連番が段落に入る 入らない時もある
       *    *** <br> ２つだと、自動的に連番が段落に入らない
-           MOVE    '<h2><br><a name="   ">'
-                               TO      POT1-REC
+           MOVE    "<h2><br><a name='   '>"
+                               TO      POT1-REC (1:)
+           MOVE    23          TO      P
            MOVE    PIN1-REC (2:3) TO   POT1-REC (18:3)
                                        WK-PREV-X
                                        WK-NEXT-X
@@ -901,34 +873,34 @@
                    MOVE    1           TO      WK-PREV
            END-IF
            ADD     1           TO      WK-NEXT
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
 
-           MOVE    PIN1-REC (9:) TO    POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           COMPUTE L = WK-PIN1-LEN - 8
+           MOVE    PIN1-REC (9:) TO    POT1-REC (P:L)
+           ADD     L           TO      P
 
       *     MOVE    "</a></h2><table border='1'><tr>"
       *                         TO      POT1-REC
 
-           MOVE    "</a>"      TO      POT1-REC
+           MOVE    "</a>"      TO      POT1-REC (P:4)
+
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
-           MOVE    '&nbsp;&nbsp;&nbsp;<a href="#    ">PREV</a>'
-                               TO      POT1-REC
-           MOVE    WK-PREV-X   TO      POT1-REC (29:4)
+           MOVE    "&nbsp;&nbsp;&nbsp;<a href='#   '>PREV</a>"
+                               TO      POT1-REC (1:)
+           MOVE    WK-PREV-X   TO      POT1-REC (29:3)
+
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
-           MOVE    '&nbsp;&nbsp;&nbsp;<a href="#    ">NEXT</a>'
-                               TO      POT1-REC
-           MOVE    WK-NEXT-X   TO      POT1-REC (29:4)
+           MOVE    "&nbsp;&nbsp;&nbsp;<a href='#   '>NEXT</a>"
+                               TO      POT1-REC (1:)
+           MOVE    WK-NEXT-X   TO      POT1-REC (29:3)
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
            MOVE    "</h2><table border='1'><tr>"
-                               TO      POT1-REC
+                               TO      POT1-REC (1:)
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
@@ -945,268 +917,248 @@
 
 
 
-                   MOVE '<a href="https://x.com/">'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "<a href='https://x.com/'>"
+                                       TO      POT1-REC (1:)
+                   MOVE    26          TO      P
 
       *    *** x.com
-                   MOVE    "X"
-                                       TO      POT1-REC
+                   MOVE    "X"         TO      POT1-REC (P:1)
+                   ADD     1           TO      P
+
+                   MOVE    "</a><br><br>" TO   POT1-REC (P:12)
+
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
 
-                   MOVE    '</a><br><br>'  TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
 
 
-
-                   MOVE '<a href="https://www.instagram.com/">'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "<a href='https://www.instagram.com/'>"
+                                       TO      POT1-REC (1:)
+                   MOVE    38          TO      P
 
       *    *** Instagram.com
-                   MOVE    "Instagram"
-                                       TO      POT1-REC
+                   MOVE    "Instagram" TO      POT1-REC (P:9)
+                   ADD     9           TO      P
+
+                   MOVE    "</a><br><br>" TO   POT1-REC (P:12)
+
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
 
-                   MOVE    '</a><br><br>'  TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
 
 
-                   MOVE '<a href="https://www.tiktok.com/">'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "<a href='https://www.tiktok.com/'>"
+                                       TO      POT1-REC (1:)
+                   MOVE    35          TO      P
 
       *    *** TikTok.com
-                   MOVE    "TikTok"
-                                       TO      POT1-REC
+                   MOVE    "TikTok"    TO      POT1-REC (P:6)
+                   ADD     6           TO      P
+
+                   MOVE    "</a><br><br>" TO   POT1-REC (P:12)
+
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
 
-                   MOVE    '</a><br><br>'  TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
 
 
-
-                   MOVE '<a href="https://www.ganjingworld.com/ja-JP">'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE "<a href='https://www.ganjingworld.com/ja-JP'>"
+                                       TO      POT1-REC (1:)
+                   MOVE    46          TO      P
 
       *    *** Ganjingworld.com
                    MOVE    "GanJingWorld"
-                                       TO      POT1-REC
+                                       TO      POT1-REC (P:12)
+                   ADD     12          TO      P
+
+                   MOVE    "</a><br><br>" TO   POT1-REC (P:12)
+
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
 
-                   MOVE    '</a><br><br>'  TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
 
 
-
-                   MOVE '<a href="https://www.animatetimes.com/seiyu/">'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE "<a href='https://www.animatetimes.com/seiyu/'>"
+                                       TO      POT1-REC (1:)
+                   MOVE    47          TO      P
 
       *    *** 声優ニュース
                    MOVE    X"E5A3B0E584AAE3838BE383A5E383BCE382B9"
-                                       TO      POT1-REC
+                                       TO      POT1-REC (P:18)
+                   ADD     18          TO      P
+
+                   MOVE    "</a><br><br>" TO   POT1-REC (P:12)
+
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
 
-                   MOVE    '</a><br><br>'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
 
 
-
-                   MOVE    '<a href="index.html">'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "<a href='index.html'>"
+                                       TO      POT1-REC (1:)
+                   MOVE    22          TO      P
 
                    MOVE
-              '<img src="image\icon136.gif" alt="icon136.gif" width=20>'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+              "<img src='image/icon136.gif' alt='icon136.gif' width=20>"
+                                       TO      POT1-REC (P:56)
+                   ADD     56          TO      P
 
       *    *** 声優
-                   MOVE    X'E5A3B0E584AA'
-                                       TO      POT1-REC
+                   MOVE    X"E5A3B0E584AA"
+                                       TO      POT1-REC (P:6)
+                   ADD     6           TO      P
+
+                   MOVE    "</a><br><br>" TO   POT1-REC (P:12)
+
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
 
-                   MOVE    '</a><br><br>'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
 
 
-
-                   MOVE    '<a href="indexanime.html">'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "<a href='indexanime.html'>"
+                                       TO      POT1-REC (1:)
+                   MOVE    27          TO      P
 
                    MOVE
-              '<img src="image\icon136.gif" alt="icon136.gif" width=20>'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+              "<img src='image/icon136.gif' alt='icon136.gif' width=20>"
+                                       TO      POT1-REC (P:56)
+                   ADD     56          TO      P
 
       *    *** アニメ年代順
-                   MOVE    X'E382A2E3838BE383A1E5B9B4E4BBA3E9A086'
-                                       TO      POT1-REC
+                   MOVE    X"E382A2E3838BE383A1E5B9B4E4BBA3E9A086"
+                                       TO      POT1-REC (P:18)
+                   ADD     18          TO      P
+
+                   MOVE    "</a><br><br>" TO   POT1-REC (P:12)
+
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
 
-                   MOVE    '</a><br><br>'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
 
 
-
-                   MOVE    '<a href="indexanimesort.html">'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   MOVE    "<a href='indexanimesort.html'>"
+                                       TO      POT1-REC (1:)
+                   MOVE    31          TO      P
 
                    MOVE
-              '<img src="image\icon136.gif" alt="icon136.gif" width=20>'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+              "<img src='image/icon136.gif' alt='icon136.gif' width=20>"
+                                       TO      POT1-REC (P:56)
+                   ADD     56          TO      P
 
       *    *** アニメタイトル順
                    MOVE    
-                   X'E382A2E3838BE383A1E382BFE382A4E38388E383ABE9A086'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                   X"E382A2E3838BE383A1E382BFE382A4E38388E383ABE9A086"
+                                       TO      POT1-REC (P:24)
+                   ADD     24          TO      P
 
-                   MOVE    '</a><br><br>'
-                                       TO      POT1-REC
+                   MOVE    "</a><br><br>" TO   POT1-REC (P:12)
+
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
 
 
 
                    MOVE 
-       '<a href="https://www.animatetimes.com/tag/details.php?id=6212">'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+       "<a href='https://www.animatetimes.com/tag/details.php?id=6212'>"
+                                       TO      POT1-REC (1:)
+                   MOVE    64          TO      P
 
       *    *** 冬アニメ
                    MOVE    X"E586ACE382A2E3838BE383A1"
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                                       TO      POT1-REC (P:12)
+                   ADD     12          TO      P
 
-                   MOVE    '</a>&nbsp;&nbsp;&nbsp;' TO POT1-REC
+                   MOVE    "</a>&nbsp;&nbsp;&nbsp;" TO POT1-REC (P:22)
+
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
 
 
 
                    MOVE 
-       '<a href="https://www.animatetimes.com/tag/details.php?id=5228">'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+       "<a href='https://www.animatetimes.com/tag/details.php?id=5228'>"
+                                       TO      POT1-REC (1:)
+                   MOVE    64          TO      P
 
       *    *** 春アニメ
                    MOVE    X"E698A5E382A2E3838BE383A1"
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                                       TO      POT1-REC (P:12)
+                   ADD     12          TO      P
 
-                   MOVE    '</a>&nbsp;&nbsp;&nbsp;' TO POT1-REC
+                   MOVE    "</a>&nbsp;&nbsp;&nbsp;" TO POT1-REC (P:22)
+
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
 
 
 
                    MOVE 
-       '<a href="https://www.animatetimes.com/tag/details.php?id=5806">'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+       "<a href='https://www.animatetimes.com/tag/details.php?id=5806'>"
+                                       TO      POT1-REC (1:)
+                   MOVE    64          TO      P
 
       *    *** 夏アニメ
                    MOVE    X"E5A48FE382A2E3838BE383A1"
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                                       TO      POT1-REC (P:12)
+                   ADD     12          TO      P
 
-                   MOVE    '</a>&nbsp;&nbsp;&nbsp;' TO POT1-REC
+                   MOVE    "</a>&nbsp;&nbsp;&nbsp;" TO POT1-REC (P:22)
+
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
 
 
 
                    MOVE 
-       '<a href="https://www.animatetimes.com/tag/details.php?id=5947">'
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+       "<a href='https://www.animatetimes.com/tag/details.php?id=5947'>"
+                                       TO      POT1-REC (1:)
+                   MOVE    64          TO      P
 
       *    *** 秋アニメ
                    MOVE    X"E7A78BE382A2E3838BE383A1"
-                                       TO      POT1-REC
-                   WRITE   POT1-REC
-                   ADD     1           TO      WK-POT1-CNT
+                                       TO      POT1-REC (P:12)
+                   ADD     12          TO      P
 
-                   MOVE    '</a><br><br>'  TO      POT1-REC
+                   MOVE    "</a><br><br>" TO   POT1-REC (P:12)
+
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
            END-IF
 
-           MOVE    '<a href="'
-                               TO      POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    "<a href='" TO      POT1-REC (1:)
+           MOVE    10          TO      P
 
       *    *** #NNN
-           MOVE    PIN1-REC (1:4) TO   POT1-REC
-           WRITE   POT1-REC
-           ADD     1           TO      WK-POT1-CNT
+           MOVE    PIN1-REC (1:4) TO   POT1-REC (P:4)
+           ADD     4           TO      P
 
            EVALUATE TRUE
       *    *** MM ?
                WHEN PIN1-REC (19:2) = "01"
-                   MOVE    '">'
-                                   TO      POT1-REC
+                   MOVE    "'>"        TO      POT1-REC (P:2)
+                   ADD     2           TO      P
                WHEN PIN1-REC (19:2) = "04"
-                   MOVE    '" style="position:relative; left:32px;">'
-                                   TO      POT1-REC
+                   MOVE    "' style='position:relative; left:32px;'>"
+                                       TO      POT1-REC (P:40)
+                   ADD     40          TO      P
                WHEN PIN1-REC (19:2) = "07"
-                   MOVE    '" style="position:relative; left:64px;">'
-                                   TO      POT1-REC
+                   MOVE    "' style='position:relative; left:64px;'>"
+                                       TO      POT1-REC (P:40)
+                   ADD     40          TO      P
                WHEN PIN1-REC (19:2) = "10"
       *    *** 2011 年は１０月のみ、他の月のデータない
       *           IF      PIN1-REC (9:4) = "2011"
-      *             MOVE    '"><br>'
+      *             MOVE    "'><br>"
       *                             TO      POT1-REC
       *           ELSE
-      *             MOVE    '" style="position:relative; left:96px;">'
+      *             MOVE    "' style='position:relative; left:96px;'>"
       *                             TO      POT1-REC
       *           END-IF
-                   MOVE    '" style="position:relative; left:96px;">'
-                                   TO      POT1-REC
+                   MOVE    "' style='position:relative; left:96px;'>"
+                                       TO      POT1-REC (P:40)
+                   ADD     40          TO      P
            END-EVALUATE
+
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
@@ -1214,28 +1166,30 @@
            IF      PIN1-REC (19:2) NOT = "10"
       *    *** 年度変更の時
                AND PIN1-REC (9:4) NOT = WK-OLD-YYYY
-                   MOVE    '<br><br>'  TO      POT1-REC
+                   MOVE    "<br><br>"  TO      POT1-REC
                    WRITE   POT1-REC
                    ADD     1           TO      WK-POT1-CNT
            END-IF
 
       *    *** #NNN ＸＸＸＸＸ => NNN ＸＸＸＸＸ
-           MOVE    PIN1-REC (9:) TO    POT1-REC
+           MOVE    PIN1-REC (9:) TO    POT1-REC (1:)
+
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
       *    *** MM=?
            IF      PIN1-REC (19:2) =   "10"
-                   MOVE    '</a>'      TO      POT1-REC
+                   MOVE    "</a>"      TO      POT1-REC (1:)
            ELSE
-                   MOVE    '</a>'      TO      POT1-REC
+                   MOVE    "</a>"      TO      POT1-REC (1:)
            END-IF
            MOVE    PIN1-REC (9:4) TO   WK-OLD-YYYY
+
            WRITE   POT1-REC
            ADD     1           TO      WK-POT1-CNT
 
       *     IF      PIN1-REC (9:4) = "2011"
-      *             MOVE    '<br><br>'  TO      POT1-REC
+      *             MOVE    "<br><br>"  TO      POT1-REC
       *             WRITE   POT1-REC
       *             ADD     1           TO      WK-POT1-CNT
       *     END-IF
@@ -1247,25 +1201,8 @@
        S900-10.
 
            CLOSE   PIN1-F
-           IF      WK-PIN1-STATUS NOT =  ZERO
-                   DISPLAY WK-PGM-NAME " PIN1-F CLOSE ERROR STATUS="
-                           WK-PIN1-STATUS
-                   STOP    RUN
-           END-IF
-
-           CLOSE   PIN2-F
-           IF      WK-PIN2-STATUS NOT =  ZERO
-                   DISPLAY WK-PGM-NAME " PIN2-F CLOSE ERROR STATUS="
-                           WK-PIN2-STATUS
-                   STOP    RUN
-           END-IF
-
-           CLOSE   POT1-F
-           IF      WK-POT1-STATUS NOT =  ZERO
-                   DISPLAY WK-PGM-NAME " POT1-F CLOSE ERROR STATUS="
-                           WK-POT1-STATUS
-                   STOP    RUN
-           END-IF
+                   PIN2-F
+                   POT1-F
 
            MOVE    "C"         TO      WFD-ID
            CALL    "FILEDUMP"  USING   WFD-FILEDUMP-AREA
