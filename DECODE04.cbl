@@ -100,6 +100,7 @@
 
                    END-IF
            ELSE
+
       *    *** ‡B
                    MOVE    LI-BUF1 (L1:LI-REC-LEN) 
                                        TO      LI-BUF2 (1:LI-REC-LEN)
@@ -162,6 +163,7 @@
                            END-IF
                    END-IF
            END-IF
+
 
 
 

@@ -1,6 +1,13 @@
 REM ＊＊＊　みんなのAV.com 検索結果 html 作成　＊＊＊
-REM 
-TEST10
+REM minnano-av.ショートカット.html,minnano-av.ロリ.html,
+REM minnano-av.伝説.html,minnano-av.低身長.html,
+REM minnano-av.小柄.html,minnano-av.巨乳.html,
+REM minnano-av.微乳.html,minnano-av.美人.html,
+REM minnano-av.美少女.html,minnano-av.芸能人.html,
+REM minnano-av.貧乳.html,minnano-av.ＡＬＬ.html,
+
+
+TEST10 minnano-av.ＡＬＬ.html
 TEST139
 TEST53 065
 TEST54

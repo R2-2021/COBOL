@@ -23,14 +23,14 @@
 
       *    *** ÇrÇiÇhÇrÅAê∫óDéÅñºÉfÅ[É^
        FD  PIN1-F
-           LABEL RECORDS ARE STANDARD.
+           RECORD VARYING DEPENDING ON WK-PIN1-LEN.
        01  PIN1-REC.
            03  PIN1-S-NAME     PIC  X(020).
            03  FILLER          PIC  X(060).
 
       *    *** ÇtÇsÇeÇWÅAê∫óDéÅñºÉfÅ[É^
        FD  PIN2-F
-           LABEL RECORDS ARE STANDARD.
+           RECORD VARYING DEPENDING ON WK-PIN2-LEN.
        01  PIN2-REC.
            03  PIN2-S-NAME     PIC  X(030).
            03  FILLER          PIC  X(050).
@@ -49,6 +49,9 @@
 
            03  WK-PIN1-EOF     PIC  X(001) VALUE LOW-VALUE.
            03  WK-PIN2-EOF     PIC  X(001) VALUE LOW-VALUE.
+
+           03  WK-PIN1-LEN     BINARY-LONG SYNC VALUE ZERO.
+           03  WK-PIN2-LEN     BINARY-LONG SYNC VALUE ZERO.
 
            03  WK-PIN1-CNT     BINARY-LONG SYNC VALUE ZERO.
            03  WK-PIN2-CNT     BINARY-LONG SYNC VALUE ZERO.
@@ -83,7 +86,7 @@
              05  TBL04-S-NAME  PIC  X(020) VALUE SPACE.
 
            03  TBL05-AREA      OCCURS 174.
-             05  TBL05-S-NAME  PIC  X(030) VALUE SPACE.
+             05  TBL05-S-NAME  PIC  X(030) VALUE ALL X"E38080".
 
        01  INDEX-AREA.
            03  C1              OCCURS 99
@@ -208,7 +211,8 @@
                        AT  END
                            CONTINUE
                        NOT AT  END
-                           MOVE    PIN2-S-NAME  TO  TBL05-S-NAME (I)
+                           MOVE    PIN2-S-NAME (1:WK-PIN2-LEN) TO
+                                   TBL05-S-NAME (I) (1:WK-PIN2-LEN)
                    END-READ
            END-PERFORM
            .

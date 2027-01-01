@@ -86,7 +86,8 @@
       *    *** 画像サムネイル付加
        S100-10.
 
-           DISPLAY WK-PGM-NAME " 100文字まで"
+           DISPLAY WK-PGM-NAME " 100文字まで UTF8 漢字入力しても、"
+                   "ＳＪＩＳに変換されて表示される"
            ACCEPT  WK-ACCEPT
 
            CALL    "DECODE03" USING    WK-ACCEPT

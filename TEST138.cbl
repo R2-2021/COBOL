@@ -1,8 +1,8 @@
-      *    *** TEST137.POT1.BAT CHECK
+      *    *** TEST138.POT1.BAT CHECK
       *    *** 
 
        IDENTIFICATION          DIVISION.
-       PROGRAM-ID.             TEST137.
+       PROGRAM-ID.             TEST138.
 
        ENVIRONMENT             DIVISION.
        INPUT-OUTPUT            SECTION.
@@ -40,11 +40,11 @@
        WORKING-STORAGE         SECTION.
 
        01  WORK-AREA.
-           03  WK-PGM-NAME     PIC  X(008) VALUE "TEST137 ".
+           03  WK-PGM-NAME     PIC  X(008) VALUE "TEST138 ".
 
            03  WK-PIN1-F-NAME  PIC  X(032) VALUE "TEST138.PIN1".
            03  WK-PIN2-F-NAME  PIC  X(032) VALUE "TEST136.POT1X2.BAT".
-           03  WK-POT1-F-NAME  PIC  X(032) VALUE "TEST137.POT1".
+           03  WK-POT1-F-NAME  PIC  X(032) VALUE "TEST138.POT1".
 
            03  WK-PIN1-EOF     PIC  X(001) VALUE LOW-VALUE.
            03  WK-PIN2-EOF     PIC  X(001) VALUE LOW-VALUE.

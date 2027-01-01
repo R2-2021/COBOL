@@ -138,7 +138,7 @@
       *    *** READ PRM1
            PERFORM S050-10     THRU    S050-EX
 
-           IF      WK-PIN2-EOF   =     HIGH-VALUE
+           IF      WK-PRM1-EOF   =     HIGH-VALUE
                 OR PRM1-REC (1:1) =    SPACE
 
       *    *** パラメータ ACCEPT
@@ -184,13 +184,13 @@
                    END-PERFORM
            ELSE
 
-      *    *** READ PIN1(インプット　バイナリーファイル)
+      *    *** READ PIN1(インプット　LINE SEQUENTIALファイル)
                    PERFORM S020-10     THRU    S020-EX
 
                    PERFORM UNTIL   WK-PIN1-EOF   =     HIGH-VALUE
       *    *** READ PIN1 PRINT
                            PERFORM S100-10     THRU    S100-EX
-      *    *** READ PIN1(インプット　バイナリーファイル)
+      *    *** READ PIN1(インプット　LINE SEQUENTIALファイル)
                            PERFORM S020-10     THRU    S020-EX
                    END-PERFORM
            END-IF
@@ -294,9 +294,11 @@
            IF      WK-PIN2-STATUS =    ZERO OR 04
                    CONTINUE
 
-      *     IF WK-PIN1-CNT < 10
-      *             DISPLAY "WK-PIN1-CNT=" WK-PIN1-CNT
-      *                     " LEN=" WK-PIN1-LEN
+      *     IF WK-PIN2-CNT < 10
+      *             DISPLAY "WK-PIN2-CNT=" WK-PIN2-CNT
+      *                     " LEN=" WK-PIN2-LEN
+      *                     " WK-PIN2-STATUS=" WK-PIN2-STATUS
+      *                     " WDE04-SHORI=" WDE04-SHORI
       *     END-IF
 
            ELSE
@@ -427,11 +429,18 @@
                    MOVE    FUNCTION NUMVAL(WK-POS) TO TBL01-POS  (I)
                    MOVE    FUNCTION NUMVAL(WK-LEN) TO TBL01-LEN  (I)
                    MOVE    WK-YN       TO      SW-YES
+
+                   IF      I           =       20
+                           DISPLAY WK-PGM-NAME " ID=X ITEM 出力 MAX 20"
+                                   "件まで"
+                           MOVE    "Y"         TO      SW-YES
+                   END-IF
+
                    IF      SW-YES      =       "Y"
                        MOVE    I           TO      I-MAX
                    ELSE
                        ADD     1           TO      I
-                       IF      I           >       10
+                       IF      I           >       20
                            DISPLAY WK-PGM-NAME " TBL01 OVER I=" I
                            STOP    RUN
                        END-IF
